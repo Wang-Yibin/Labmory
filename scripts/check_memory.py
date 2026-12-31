@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Research-Memory links, 2-level depth, orphan files, and line-count limits."""
+"""Validate Labmory links, 2-level depth, orphan files, and line-count limits."""
 
 from __future__ import annotations
 
@@ -55,22 +55,25 @@ def extract_local_links(md_path: Path) -> list[tuple[str, Path]]:
 
 def resolve_memory_root(path_arg: Path) -> Path:
     p = path_arg.expanduser().resolve()
-    nested = p / "Research-Memory"
-    if nested.is_dir() or not (p / "INDEX.md").is_file():
+    nested = p / "Labmory"
+    if nested.is_dir():
         return nested
-    return p
+    legacy = p / "Research-Memory"
+    if legacy.is_dir():
+        return legacy
+    return p if (p / "INDEX.md").is_file() else nested
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Check Research-Memory integrity (links, reachability, depth, line limits)."
+        description="Check Labmory integrity (links, reachability, depth, line limits)."
     )
     parser.add_argument(
         "target",
         nargs="?",
         default=".",
         type=Path,
-        help="Project root or Research-Memory directory (defaults to current directory).",
+        help="Project root or Labmory directory (defaults to current directory).",
     )
     return parser.parse_args()
 
@@ -82,7 +85,7 @@ def main() -> int:
     warnings: list[str] = []
 
     if not mem_root.is_dir():
-        print(f"[FAIL] Research-Memory directory not found: {mem_root}", file=sys.stderr)
+        print(f"[FAIL] Labmory directory not found: {mem_root}", file=sys.stderr)
         return 1
 
     index_path = mem_root / "INDEX.md"
@@ -96,14 +99,15 @@ def main() -> int:
     link_map: dict[Path, list[Path]] = {}
 
     agents = mem_root.parent / "AGENTS.md"
-    fallback = mem_root.parent / "AGENTS.research-memory.md"
+    folder = mem_root.name
+    fallback = mem_root.parent / f"AGENTS.{folder.lower()}.md"
     if fallback.is_file():
-        warnings.append("Check manual merge of AGENTS.research-memory.md into AGENTS.md.")
+        warnings.append(f"Check manual merge of {fallback.name} into AGENTS.md.")
         agents = fallback
     elif not agents.is_file():
-        warnings.append("AGENTS.md missing. Verify new sessions read Research-Memory/INDEX.md.")
-    elif "Research-Memory/INDEX.md" not in agents.read_text(encoding="utf-8"):
-        warnings.append("AGENTS.md has no explicit Research-Memory/INDEX.md entry.")
+        warnings.append(f"AGENTS.md missing. Verify new sessions read {folder}/INDEX.md.")
+    elif f"{folder}/INDEX.md" not in agents.read_text(encoding="utf-8"):
+        warnings.append(f"AGENTS.md has no explicit {folder}/INDEX.md entry.")
     limits = {index_path: (60, 2500), current_state_path: (30, 2000), agents: (50, 2500)}
     for md in all_md + ([agents] if agents.is_file() else []):
         rel = md.name if md == agents else md.relative_to(mem_root)
@@ -120,7 +124,7 @@ def main() -> int:
         resolved_targets: list[Path] = []
         for raw_link, resolved in extract_local_links(md):
             # Project instructions may also link to unrelated project docs.
-            if md == agents and not raw_link.removeprefix("./").startswith("Research-Memory/"):
+            if md == agents and not raw_link.removeprefix("./").startswith(f"{folder}/"):
                 continue
             if not resolved.exists():
                 errors.append(f"Broken link in {rel}: ({raw_link}) -> {resolved}")
@@ -144,7 +148,7 @@ def main() -> int:
                 )
 
     # Report
-    print(f"Checked Research-Memory at: {mem_root} ({len(all_md)} markdown files)")
+    print(f"Checked Labmory at: {mem_root} ({len(all_md)} markdown files)")
     for err in errors:
         print(f"  [FAIL] {err}")
     for warn in warnings:

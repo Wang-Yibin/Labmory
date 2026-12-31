@@ -14,7 +14,7 @@ class MemoryTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.project = Path(tmp.name) / "new project"
-        self.mem = self.project / "Research-Memory"
+        self.mem = self.project / "Labmory"
 
     def cli(self, command, *args, code=0):
         result = subprocess.run(
@@ -32,13 +32,29 @@ class MemoryTests(unittest.TestCase):
             path = self.project / name
             self.cli("init", path, "--date", "2026-01-01")
             self.assertIn(name, (path / "AGENTS.md").read_text())
-            self.assertIn("2026-01-01", (path / "Research-Memory/01_project/goals.md").read_text())
+            self.assertIn("2026-01-01", (path / "Labmory/01_project/goals.md").read_text())
             self.assertNotIn("[WARN]", self.cli("check", path))
+
+    def test_legacy_memory_stays_readable_and_is_not_reinitialized(self):
+        self.cli("init", self.project)
+        agents = self.project / "AGENTS.md"
+        self.assertIn("Labmory/INDEX.md", agents.read_text())
+        old = self.project / "Research-Memory"
+        self.mem.rename(old)
+        agents.write_text(agents.read_text().replace("Labmory/", "Research-Memory/"))
+        before = agents.read_bytes()
+        for path in (self.project, old):
+            self.assertNotIn("[WARN]", self.cli("check", path))
+        for flags in ([], ["--force"]):
+            self.assertIn("Legacy memory", self.cli("init", self.project, *flags, code=1))
+        self.assertFalse(self.mem.exists())
+        self.assertEqual(before, agents.read_bytes())
+        self.assertTrue((old / "INDEX.md").is_file())
 
     def test_preserve_instructions_and_backup(self):
         self.project.mkdir()
         agents = self.project / "AGENTS.md"
-        merge = self.project / "AGENTS.research-memory.md"
+        merge = self.project / "AGENTS.labmory.md"
         agents.write_text("personal")
         merge.write_text("draft")
         self.cli("init", self.project, code=1)
@@ -53,7 +69,7 @@ class MemoryTests(unittest.TestCase):
         self.cli("init", self.project, "--force", "--dry-run")
         self.assertEqual(notes.read_text(), "valuable idea")
         self.cli("init", self.project, "--force")
-        backup, = self.project.glob(".research-memory-backup-*")
+        backup, = self.project.glob(".labmory-backup-*")
         self.assertEqual((backup / notes.relative_to(self.project)).read_text(), "valuable idea")
         self.assertEqual(agents.read_text(), "personal")
 

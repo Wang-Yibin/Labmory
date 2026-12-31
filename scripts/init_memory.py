@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Initialize an independent Research-Memory workspace in a target project directory."""
+"""Initialize an independent Labmory workspace in a target project directory."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def render_text(text: str, project_name: str, init_date: str) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Copy the Research-Memory template into a target project directory."
+        description="Copy the Labmory template into a target project directory."
     )
     parser.add_argument(
         "target",
@@ -70,10 +70,19 @@ def main() -> int:
         print(f"[ERROR] Template directory not found: {TEMPLATE_DIR}", file=sys.stderr)
         return 1
 
-    target_memory = target_root / "Research-Memory"
+    legacy = target_root / "Research-Memory"
+    if legacy.exists() or legacy.is_symlink():
+        print(
+            f"[ERROR] Legacy memory found at {legacy}. "
+            "Migrate it before initializing Labmory. See README.md.",
+            file=sys.stderr,
+        )
+        return 1
+
+    target_memory = target_root / "Labmory"
     if target_memory.exists() and not args.force:
         print(
-            f"[ERROR] Target already has Research-Memory/: {target_memory}\n"
+            f"[ERROR] Target already has Labmory/: {target_memory}\n"
             "Use --force to overwrite, or pick a different target directory.",
             file=sys.stderr,
         )
@@ -90,7 +99,7 @@ def main() -> int:
         note = "create"
 
         if rel == Path("AGENTS.md") and (dst.exists() or dst.is_symlink()):
-            dst = target_root / "AGENTS.research-memory.md"
+            dst = target_root / "AGENTS.labmory.md"
             agents_merge_note = True
 
         for part in (dst, *dst.parents):
@@ -118,7 +127,7 @@ def main() -> int:
     target_root.mkdir(parents=True, exist_ok=True)
     conflicts = [dst for _, dst, _ in planned if dst.exists()]
     if conflicts:
-        backup = Path(tempfile.mkdtemp(prefix=".research-memory-backup-", dir=target_root))
+        backup = Path(tempfile.mkdtemp(prefix=".labmory-backup-", dir=target_root))
         print(f"[BACKUP] {backup}")
         for dst in conflicts:
             saved = backup / dst.relative_to(target_root)
@@ -136,12 +145,12 @@ def main() -> int:
         with dst.open("x", encoding="utf-8") as output:
             output.write(rendered)
 
-    print(f"[OK] Initialized Research-Memory for '{project_name}' at: {target_root}")
+    print(f"[OK] Initialized Labmory for '{project_name}' at: {target_root}")
     print(f"     Wrote {len(planned)} files.")
     if agents_merge_note:
         print(
             "[NOTICE] Existing AGENTS.md was NOT overwritten. "
-            "Review and merge AGENTS.research-memory.md into AGENTS.md."
+            "Review and merge AGENTS.labmory.md into AGENTS.md."
         )
     print(
         f"[NEXT] Run check: python3 {REPO_ROOT / 'scripts' / 'check_memory.py'} {target_root}"

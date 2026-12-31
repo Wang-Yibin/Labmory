@@ -9,7 +9,7 @@ Labmory 是一套面向研究者和 AI 助手的 Markdown 模板。它把每个�
 
 ## 初始化
 
-在本仓库根目录运行，使用 Python 3 标准库。目标应是模板库以外的独立课题根目录。
+在本仓库根目录运行，使用 Python 3 标准库。目标应是模板库以外的独立课题根目录。初始化只复制 `template/` 的内容，在课题根目录生成 `AGENTS.md` 和 `Labmory/`。新会话从 `Labmory/INDEX.md` 查找记忆。
 
 ```bash
 python3 scripts/init_memory.py /path/to/project --name "新课题" --dry-run
@@ -17,20 +17,26 @@ python3 scripts/init_memory.py /path/to/project --name "新课题"
 python3 scripts/check_memory.py /path/to/project
 ```
 
-- 默认日期为当天，可传 `--date YYYY-MM-DD`。已有 `AGENTS.md` 始终保留。请把生成的 `AGENTS.research-memory.md` 相关规则手动合入，确认后移走该副本。
-- 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.research-memory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
-- 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Research-Memory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Research-Memory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
-- 首次只需填写[目标](template/Research-Memory/01_project/goals.md)和[当前快照](template/Research-Memory/07_progress/current_state.md)。没有相应材料的页面留空。
+- 默认日期为当天，可传 `--date YYYY-MM-DD`。已有 `AGENTS.md` 始终保留。请把生成的 `AGENTS.labmory.md` 相关规则手动合入，确认后移走该副本。
+- 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.labmory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
+- 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Labmory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Labmory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
+- 首次只需填写[目标](template/Labmory/01_project/goals.md)和[当前快照](template/Labmory/07_progress/current_state.md)。没有相应材料的页面留空。
+
+## 已使用旧版的课题
+
+检查器仍能读取旧版 `Research-Memory/`。已有该目录时，初始化会停止，即使指定 `--force` 也不会创建第二份记忆。
+
+如需迁移，先备份或提交现有记录，确认目标 `Labmory/` 不存在，再将 `Research-Memory/` 改名为 `Labmory/`。同步更新项目指令、客户端设置和相关文档中的路径。若仍有 `AGENTS.research-memory.md` 合并稿，也请更新其中的路径并改名为 `AGENTS.labmory.md`。完成后运行上方检查命令，无需重新初始化。
 
 ## 自定义协作方式
 
-初始化后，编辑**课题目录**中的 [Research-Memory/06_collaboration/preferences.md](template/Research-Memory/06_collaboration/preferences.md)。默认跟随用户的交流语言，不预设研究领域或投稿目标。可以分别约定讨论和写作语言、回复详略及更新通知方式。
+初始化后，编辑**课题目录**中的 [Labmory/06_collaboration/preferences.md](template/Labmory/06_collaboration/preferences.md)。默认跟随用户的交流语言，不预设研究领域或投稿目标。可以分别约定讨论和写作语言、回复详略及更新通知方式。
 
 默认请助手主动记录实质进展。若需要先审阅再写入，请在首次协作前修改“记忆维护”一栏。读写依赖助手遵循项目指令，初始化脚本不会启动后台服务。自定义偏好不改变只读限制、操作权限和证据核验要求。
 
 ## 日常协作
 
-[AGENTS.md](template/AGENTS.md) 规定读写方式，[INDEX.md](template/Research-Memory/INDEX.md) 只作目录。新会话先读索引和课题偏好，通常再选 0–3 篇相关专题，按编号检索具体段落。进入写作或审计时再查原件。不要把全部记忆粘进启动提示。
+[AGENTS.md](template/AGENTS.md) 规定读写方式，[INDEX.md](template/Labmory/INDEX.md) 只作目录。新会话先读索引和课题偏好，通常再选 0–3 篇相关专题，按编号检索具体段落。进入写作或审计时再查原件。不要把全部记忆粘进启动提示。
 
 举例说明一次假说被推翻后如何记录，以下编号仅作示范。
 
@@ -41,7 +47,7 @@ python3 scripts/check_memory.py /path/to/project
 
 ## 开始写论文
 
-先读[时间线](template/Research-Memory/05_history/timeline.md)、[叙事主线](template/Research-Memory/09_paper/story.md)、[论点证据表](template/Research-Memory/04_experiments/evidence.md)。按写作任务回查原件。
+先读[时间线](template/Labmory/05_history/timeline.md)、[叙事主线](template/Labmory/09_paper/story.md)、[论点证据表](template/Labmory/04_experiments/evidence.md)。按写作任务回查原件。
 
 | 写作任务 | 优先核查 |
 |---|---|
@@ -54,7 +60,7 @@ python3 scripts/check_memory.py /path/to/project
 
 ## 维护与验证
 
-超长时经同意再按 [COMPACT.md](template/Research-Memory/COMPACT.md) 归档。保留原文，由专题页直链归档。索引不随实验次数增长。敏感记录及原始材料遵循所属课题的保密与备份要求。
+超长时经同意再按 [COMPACT.md](template/Labmory/COMPACT.md) 归档。保留原文，由专题页直链归档。索引不随实验次数增长。敏感记录及原始材料遵循所属课题的保密与备份要求。
 
 ```bash
 python3 scripts/check_memory.py template
