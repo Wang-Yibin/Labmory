@@ -9,10 +9,10 @@
 | 解释选题、写引言 | [动机演化](01_project/motivation.md) · [研究缺口](01_project/research_gap.md) |
 | 比较已有方法、核实引用 | [文献](08_literature/literature.md) |
 | 为什么选这条路线、何时重审 | [决策 DEC](02_decisions/decisions.md) · [试错 DE](05_history/dead_ends.md) |
-| 头脑风暴、待探索方向 | [灵感 IDEA](03_insights/ideas.md) |
+| 新想法是否值得投入、重审方向 | [灵感 IDEA](03_insights/ideas.md) |
 | 从现象提炼预测、检验反例 | [观察 OBS](03_insights/observations.md) · [假说 HYP](03_insights/hypotheses.md) |
 | 写方法、核查证明和实现 | [方法与推导 TH](03_insights/theory.md) |
-| 设计对照、查指标或原始产物 | [实验 EXP](04_experiments/experiments.md) |
+| 从论点反推实验、查指标或原件 | [实验 EXP](04_experiments/experiments.md) |
 | 能得出什么结论、还缺什么 | [发现 FIND](03_insights/findings.md) · [论点证据表 CL](04_experiments/evidence.md) |
 | 回忆整个研究如何演变 | [里程碑时间线](05_history/timeline.md) |
 | 规划摘要与全文 | [叙事主线](09_paper/story.md) · [贡献](09_paper/contributions.md) |
