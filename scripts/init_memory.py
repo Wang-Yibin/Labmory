@@ -109,13 +109,39 @@ def main() -> int:
 
         planned.append((src, dst, note))
 
+    ignore = target_root / ".gitignore"
+    if ignore.is_symlink() or (ignore.exists() and (
+        not ignore.is_file() or ignore.stat().st_nlink > 1
+    )):
+        print(f"[ERROR] Unsafe destination: {ignore}", file=sys.stderr)
+        return 1
+    original = ignore.read_bytes() if ignore.exists() else b""
+    # Later negations can override earlier ignore rules.
+    active = set()
+    for line in original.splitlines():
+        if line.startswith(b"!"):
+            active.clear()
+        else:
+            active.add(line)
+    rules = [r for r in (b"/Labmory/", b"/.labmory-backup-*/") if r not in active]
+
     if args.dry_run:
         print(f"[DRY-RUN] Target: {target_root} (project={project_name}, date={init_date})")
+        if rules:
+            print(f"  - update {ignore}: {', '.join(r.decode() for r in rules)}")
         for _, dst, note in planned:
             print(f"  - {note}: {dst}")
         return 0
 
     target_root.mkdir(parents=True, exist_ok=True)
+    if rules:
+        newline = b"\r\n" if b"\r\n" in original else b"\n"
+        with ignore.open("ab") as stream:
+            if original and not original.endswith(b"\n"):
+                stream.write(newline)
+            stream.write(newline.join(rules) + newline)
+        print(f"[OK] Updated {ignore}")
+
     conflicts = [dst for _, dst, _ in planned if dst.exists()]
     if conflicts:
         backup = Path(tempfile.mkdtemp(prefix=".labmory-backup-", dir=target_root))

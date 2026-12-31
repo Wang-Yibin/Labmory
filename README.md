@@ -9,7 +9,7 @@ Labmory 是一套面向研究者和 AI 助手的 Markdown 模板。它把每个�
 
 ## 初始化
 
-在本仓库根目录运行，使用 Python 3 标准库。目标应是模板库以外的独立课题根目录。初始化只复制 `template/` 的内容，在课题根目录生成 `AGENTS.md` 和 `Labmory/`。新会话从 `Labmory/INDEX.md` 查找记忆。
+在本仓库根目录运行，使用 Python 3 标准库。目标应是模板库以外的独立课题根目录。初始化复制 `template/` 的内容，在课题根目录生成 `AGENTS.md` 和 `Labmory/`。新会话从 `Labmory/INDEX.md` 查找记忆。
 
 ```bash
 python3 scripts/init_memory.py /path/to/project --name "新课题" --dry-run
@@ -21,6 +21,17 @@ python3 scripts/check_memory.py /path/to/project
 - 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.labmory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
 - 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Labmory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Labmory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
 - 首次只需填写[目标](template/Labmory/01_project/goals.md)和[当前快照](template/Labmory/07_progress/current_state.md)。没有相应材料的页面留空。
+
+## Git 与科研记录
+
+**默认将科研记忆保留在本地。** 初始化会创建或补充课题根目录的 `.gitignore`，保留原有内容，并加入以下规则。手动复制模板或已初始化的课题也请补上这两行。
+
+```gitignore
+/Labmory/
+/.labmory-backup-*/
+```
+
+建议提交 `.gitignore`，并在确认不含私密信息后按需提交 `AGENTS.md`。忽略规则不影响 Git 已跟踪的文件，也不会清除提交历史。请单独备份科研记录，其他人克隆课题仓库时不会获得本地记忆。
 
 ## 自定义协作方式
 

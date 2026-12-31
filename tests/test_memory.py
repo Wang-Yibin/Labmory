@@ -35,6 +35,19 @@ class MemoryTests(unittest.TestCase):
             self.assertIn("2026-01-01", (path / "Labmory/01_project/goals.md").read_text())
             self.assertNotIn("[WARN]", self.cli("check", path))
 
+    def test_gitignore(self):
+        self.project.mkdir()
+        ignore = self.project / ".gitignore"
+        original = b"*.tmp\r\n# user rules"
+        ignore.write_bytes(original)
+        self.assertIn(".gitignore", self.cli("init", self.project, "--dry-run"))
+        self.assertEqual(ignore.read_bytes(), original)
+        self.cli("init", self.project)
+        expected = original + b"\r\n/Labmory/\r\n/.labmory-backup-*/\r\n"
+        self.assertEqual(ignore.read_bytes(), expected)
+        self.cli("init", self.project, "--force")
+        self.assertEqual(ignore.read_bytes(), expected)
+
     def test_preserve_instructions_and_backup(self):
         self.project.mkdir()
         agents = self.project / "AGENTS.md"
