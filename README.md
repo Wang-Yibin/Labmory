@@ -22,12 +22,6 @@ python3 scripts/check_memory.py /path/to/project
 - 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Labmory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Labmory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
 - 首次只需填写[目标](template/Labmory/01_project/goals.md)和[当前快照](template/Labmory/07_progress/current_state.md)。没有相应材料的页面留空。
 
-## 已使用旧版的课题
-
-检查器仍能读取旧版 `Research-Memory/`。已有该目录时，初始化会停止，即使指定 `--force` 也不会创建第二份记忆。
-
-如需迁移，先备份或提交现有记录，确认目标 `Labmory/` 不存在，再将 `Research-Memory/` 改名为 `Labmory/`。同步更新项目指令、客户端设置和相关文档中的路径。若仍有 `AGENTS.research-memory.md` 合并稿，也请更新其中的路径并改名为 `AGENTS.labmory.md`。完成后运行上方检查命令，无需重新初始化。
-
 ## 自定义协作方式
 
 初始化后，编辑**课题目录**中的 [Labmory/06_collaboration/preferences.md](template/Labmory/06_collaboration/preferences.md)。默认跟随用户的交流语言，不预设研究领域或投稿目标。可以分别约定讨论和写作语言、回复详略及更新通知方式。

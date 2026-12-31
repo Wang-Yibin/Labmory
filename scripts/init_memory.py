@@ -70,15 +70,6 @@ def main() -> int:
         print(f"[ERROR] Template directory not found: {TEMPLATE_DIR}", file=sys.stderr)
         return 1
 
-    legacy = target_root / "Research-Memory"
-    if legacy.exists() or legacy.is_symlink():
-        print(
-            f"[ERROR] Legacy memory found at {legacy}. "
-            "Migrate it before initializing Labmory. See README.md.",
-            file=sys.stderr,
-        )
-        return 1
-
     target_memory = target_root / "Labmory"
     if target_memory.exists() and not args.force:
         print(

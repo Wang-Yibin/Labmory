@@ -58,10 +58,7 @@ def resolve_memory_root(path_arg: Path) -> Path:
     nested = p / "Labmory"
     if nested.is_dir():
         return nested
-    legacy = p / "Research-Memory"
-    if legacy.is_dir():
-        return legacy
-    return p if (p / "INDEX.md").is_file() else nested
+    return p if p.name == "Labmory" else nested
 
 
 def parse_args() -> argparse.Namespace:

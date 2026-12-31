@@ -35,22 +35,6 @@ class MemoryTests(unittest.TestCase):
             self.assertIn("2026-01-01", (path / "Labmory/01_project/goals.md").read_text())
             self.assertNotIn("[WARN]", self.cli("check", path))
 
-    def test_legacy_memory_stays_readable_and_is_not_reinitialized(self):
-        self.cli("init", self.project)
-        agents = self.project / "AGENTS.md"
-        self.assertIn("Labmory/INDEX.md", agents.read_text())
-        old = self.project / "Research-Memory"
-        self.mem.rename(old)
-        agents.write_text(agents.read_text().replace("Labmory/", "Research-Memory/"))
-        before = agents.read_bytes()
-        for path in (self.project, old):
-            self.assertNotIn("[WARN]", self.cli("check", path))
-        for flags in ([], ["--force"]):
-            self.assertIn("Legacy memory", self.cli("init", self.project, *flags, code=1))
-        self.assertFalse(self.mem.exists())
-        self.assertEqual(before, agents.read_bytes())
-        self.assertTrue((old / "INDEX.md").is_file())
-
     def test_preserve_instructions_and_backup(self):
         self.project.mkdir()
         agents = self.project / "AGENTS.md"
