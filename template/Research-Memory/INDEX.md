@@ -18,7 +18,7 @@
 | 规划摘要与全文 | [叙事主线](09_paper/story.md) · [贡献](09_paper/contributions.md) |
 | 制图、制表与复现 | [图表](09_paper/figures_tables.md) |
 | 投稿前质疑、局限、答辩 | [审稿风险](09_paper/reviewer_risks.md) |
-| 沟通与执行边界、排坑 | [偏好](06_collaboration/preferences.md) · [教训](06_collaboration/lessons.md) |
+| 协作偏好、研究领域、投稿目标与经验 | [偏好](06_collaboration/preferences.md) · [教训](06_collaboration/lessons.md) |
 | 经授权整理旧记录 | [归档规范](COMPACT.md) |
 
 准备写论文时，先读时间线、叙事主线和论点证据表，再按章节查证。记录编号在课题内保持不变，用“相对文件链接 + 编号”定位，不为单条记录增加索引行。

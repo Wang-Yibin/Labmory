@@ -1,10 +1,10 @@
 # Labmory
 
-为每个课题建立一份独立、可追溯的科研记忆。面向研究者和后续协作助手，保留个人协作偏好。模板不携带其他课题的结论、路径、账号或执行授权。
+Labmory 是一套面向研究者和 AI 助手的 Markdown 模板。它把每个课题的研究历程、实验依据和论文论点关联起来，方便在新会话中接续工作，写作时回查原始证据。
 
 设计目标是让研究结束后的你能回答两个问题。
 
-- **研究是怎么走到这一步的？** 按日期回看动机、原始猜想、导师意见、失败、转向和决定，分清当时的判断与事后解释。
+- **研究是怎么走到这一步的？** 按日期回看动机、原始猜想、讨论反馈、失败、转向和决定，分清当时的判断与事后解释。
 - **论文里的每句话凭什么成立？** 从关键论点找到支持与反对证据、原始材料、分析方法和适用范围。允许结论被削弱或否定。
 
 ## 初始化
@@ -20,11 +20,17 @@ python3 scripts/check_memory.py /path/to/project
 - 默认日期为当天，可传 `--date YYYY-MM-DD`。已有 `AGENTS.md` 始终保留。请把生成的 `AGENTS.research-memory.md` 相关规则手动合入，确认后移走该副本。
 - 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.research-memory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
 - 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Research-Memory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Research-Memory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
-- 首次只填[目标](template/Research-Memory/01_project/goals.md)和[当前快照](template/Research-Memory/07_progress/current_state.md)，核对[个人偏好](template/Research-Memory/06_collaboration/preferences.md)。没有相应材料的页面留空。
+- 首次只需填写[目标](template/Research-Memory/01_project/goals.md)和[当前快照](template/Research-Memory/07_progress/current_state.md)。没有相应材料的页面留空。
+
+## 自定义协作方式
+
+初始化后，编辑**课题目录**中的 [Research-Memory/06_collaboration/preferences.md](template/Research-Memory/06_collaboration/preferences.md)。默认跟随用户的交流语言，不预设研究领域或投稿目标。可以分别约定讨论和写作语言、回复详略及更新通知方式。
+
+默认请助手主动记录实质进展。若需要先审阅再写入，请在首次协作前修改“记忆维护”一栏。读写依赖助手遵循项目指令，初始化脚本不会启动后台服务。自定义偏好不改变只读限制、操作权限和证据核验要求。
 
 ## 日常协作
 
-[AGENTS.md](template/AGENTS.md) 规定读写方式，[INDEX.md](template/Research-Memory/INDEX.md) 只作目录。新会话先读索引，通常再选 0–3 篇，按编号检索具体段落。进入写作或审计时再查原件。不要把全部记忆粘进启动提示。
+[AGENTS.md](template/AGENTS.md) 规定读写方式，[INDEX.md](template/Research-Memory/INDEX.md) 只作目录。新会话先读索引和课题偏好，通常再选 0–3 篇相关专题，按编号检索具体段落。进入写作或审计时再查原件。不要把全部记忆粘进启动提示。
 
 举例说明一次假说被推翻后如何记录，以下编号仅作示范。
 
