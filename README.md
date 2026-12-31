@@ -19,7 +19,7 @@ python3 scripts/check_memory.py /path/to/project
 
 - 默认日期为当天，可传 `--date YYYY-MM-DD`。已有 `AGENTS.md` 始终保留。请把生成的 `AGENTS.research-memory.md` 相关规则手动合入，确认后移走该副本。
 - 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.research-memory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
-- 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“处理当前课题前先读课题根目录 AGENTS.md，再按其指引读取 Research-Memory/INDEX.md。不要扫描其他课题。”模板不改全局设置。
+- 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Research-Memory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Research-Memory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
 - 首次只填[目标](template/Research-Memory/01_project/goals.md)和[当前快照](template/Research-Memory/07_progress/current_state.md)，核对[个人偏好](template/Research-Memory/06_collaboration/preferences.md)。没有相应材料的页面留空。
 
 ## 日常协作
