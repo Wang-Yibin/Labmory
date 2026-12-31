@@ -6,7 +6,9 @@ from __future__ import annotations
 import argparse
 from datetime import date
 from pathlib import Path
+import shutil
 import sys
+import tempfile
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +46,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Overwrite existing Research-Memory/ files and AGENTS.md if present.",
+        help="Back up and replace matching memory files. Preserve existing AGENTS.md.",
     )
     parser.add_argument(
         "--dry-run",
@@ -56,7 +58,11 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    target_root = args.target.expanduser().resolve()
+    target = args.target.expanduser()
+    target_root = target.resolve()
+    if target.is_symlink() or target_root == REPO_ROOT or REPO_ROOT in target_root.parents:
+        print("[ERROR] Choose a real project directory outside the template repository.", file=sys.stderr)
+        return 1
     project_name = args.name or target_root.name
     init_date = args.date
 
@@ -83,12 +89,23 @@ def main() -> int:
         dst = target_root / rel
         note = "create"
 
-        if rel == Path("AGENTS.md") and dst.exists() and not args.force:
+        if rel == Path("AGENTS.md") and (dst.exists() or dst.is_symlink()):
             dst = target_root / "AGENTS.research-memory.md"
-            note = "create (existing AGENTS.md preserved; merge manually)"
             agents_merge_note = True
-        elif dst.exists() and args.force:
-            note = "overwrite"
+
+        for part in (dst, *dst.parents):
+            if part.is_symlink() or (part.exists() and not (
+                part.is_file() if part == dst else part.is_dir()
+            )):
+                print(f"[ERROR] Unsafe destination: {part}", file=sys.stderr)
+                return 1
+            if part == target_root:
+                break
+        if dst.exists():
+            if not args.force:
+                print(f"[ERROR] Refusing to overwrite {dst}", file=sys.stderr)
+                return 1
+            note = "back up and overwrite"
 
         planned.append((src, dst, note))
 
@@ -99,14 +116,28 @@ def main() -> int:
         return 0
 
     target_root.mkdir(parents=True, exist_ok=True)
+    conflicts = [dst for _, dst, _ in planned if dst.exists()]
+    if conflicts:
+        backup = Path(tempfile.mkdtemp(prefix=".research-memory-backup-", dir=target_root))
+        print(f"[BACKUP] {backup}")
+        for dst in conflicts:
+            saved = backup / dst.relative_to(target_root)
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(dst, saved)
+            print(f"  - replacing {dst}")
+
     for src, dst, _ in planned:
         dst.parent.mkdir(parents=True, exist_ok=True)
         content = src.read_text(encoding="utf-8")
         rendered = render_text(content, project_name=project_name, init_date=init_date)
-        dst.write_text(rendered, encoding="utf-8")
+        # Replace the directory entry without mutating hard-linked originals.
+        if dst in conflicts:
+            dst.unlink()
+        with dst.open("x", encoding="utf-8") as output:
+            output.write(rendered)
 
     print(f"[OK] Initialized Research-Memory for '{project_name}' at: {target_root}")
-    print(f"     Created {len(planned)} files.")
+    print(f"     Wrote {len(planned)} files.")
     if agents_merge_note:
         print(
             "[NOTICE] Existing AGENTS.md was NOT overwritten. "

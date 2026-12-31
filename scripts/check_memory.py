@@ -14,9 +14,8 @@ FENCE_RE = re.compile(r"^```")
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 
-INDEX_MAX_LINES = 60
-CURRENT_STATE_MAX_LINES = 30
-WARM_DOC_MAX_LINES = 120
+TEMPLATE = Path(__file__).resolve().parents[1] / "template"
+PLACEHOLDERS = ("{{PROJECT_NAME}}", "{{INIT_DATE}}")
 
 
 def strip_non_body(text: str) -> str:
@@ -37,7 +36,7 @@ def extract_local_links(md_path: Path) -> list[tuple[str, Path]]:
     text = strip_non_body(md_path.read_text(encoding="utf-8"))
     results: list[tuple[str, Path]] = []
     for raw in LINK_RE.findall(text):
-        target = raw.strip().split()[0]
+        target = raw.strip().partition(" ")[0]
         if (
             not target
             or target.startswith("#")
@@ -56,11 +55,10 @@ def extract_local_links(md_path: Path) -> list[tuple[str, Path]]:
 
 def resolve_memory_root(path_arg: Path) -> Path:
     p = path_arg.expanduser().resolve()
-    if (p / "INDEX.md").is_file():
-        return p
-    if (p / "Research-Memory" / "INDEX.md").is_file():
-        return p / "Research-Memory"
-    return p / "Research-Memory"
+    nested = p / "Research-Memory"
+    if nested.is_dir() or not (p / "INDEX.md").is_file():
+        return nested
+    return p
 
 
 def parse_args() -> argparse.Namespace:
@@ -97,35 +95,33 @@ def main() -> int:
     all_md = sorted(mem_root.rglob("*.md"))
     link_map: dict[Path, list[Path]] = {}
 
-    # 1. Check links, 2-level depth, and line-count red lines
-    for md in all_md:
-        rel = md.relative_to(mem_root)
-        # Depth check: root files (len=1) or category/file.md (len=2)
-        if len(rel.parts) > 2:
-            warnings.append(
-                f"Depth > 2 levels ({rel}): keep archives flat inside category directories."
-            )
-
-        line_count = len(md.read_text(encoding="utf-8").splitlines())
-        if md == index_path and line_count > INDEX_MAX_LINES:
-            warnings.append(
-                f"{rel} has {line_count} lines (limit {INDEX_MAX_LINES}); consider compacting."
-            )
-        elif md == current_state_path and line_count > CURRENT_STATE_MAX_LINES:
-            warnings.append(
-                f"{rel} has {line_count} lines (limit {CURRENT_STATE_MAX_LINES}); consider compacting."
-            )
-        elif (
-            md not in (index_path, current_state_path, mem_root / "COMPACT.md")
-            and not md.name.startswith("archive_")
-            and line_count > WARM_DOC_MAX_LINES
-        ):
-            warnings.append(
-                f"{rel} has {line_count} lines (limit {WARM_DOC_MAX_LINES}); consider folding into archive_*.md."
-            )
+    agents = mem_root.parent / "AGENTS.md"
+    fallback = mem_root.parent / "AGENTS.research-memory.md"
+    if fallback.is_file():
+        warnings.append("Check manual merge of AGENTS.research-memory.md into AGENTS.md.")
+        agents = fallback
+    elif not agents.is_file():
+        warnings.append("AGENTS.md missing. Verify new sessions read Research-Memory/INDEX.md.")
+    elif "Research-Memory/INDEX.md" not in agents.read_text(encoding="utf-8"):
+        warnings.append("AGENTS.md has no explicit Research-Memory/INDEX.md entry.")
+    limits = {index_path: (60, 2500), current_state_path: (30, 2000), agents: (50, 2500)}
+    for md in all_md + ([agents] if agents.is_file() else []):
+        rel = md.name if md == agents else md.relative_to(mem_root)
+        if md != agents and len(rel.parts) > 2:
+            warnings.append(f"Depth > 2 levels ({rel}): keep archives flat.")
+        text = md.read_text(encoding="utf-8")
+        if mem_root.parent != TEMPLATE and any(token in text for token in PLACEHOLDERS):
+            errors.append(f"Unresolved template placeholder in {rel}")
+        if md != mem_root / "COMPACT.md" and not md.name.startswith("archive_"):
+            lines, chars = limits.get(md, (120, 8000))
+            if len(text.splitlines()) > lines or len(text) > chars:
+                warnings.append(f"{rel} exceeds {lines} lines or {chars} characters.")
 
         resolved_targets: list[Path] = []
         for raw_link, resolved in extract_local_links(md):
+            # Project instructions may also link to unrelated project docs.
+            if md == agents and not raw_link.removeprefix("./").startswith("Research-Memory/"):
+                continue
             if not resolved.exists():
                 errors.append(f"Broken link in {rel}: ({raw_link}) -> {resolved}")
             else:
@@ -143,7 +139,7 @@ def main() -> int:
         for md in all_md:
             if md.resolve() not in reachable:
                 rel = md.relative_to(mem_root)
-                warnings.append(
+                errors.append(
                     f"Orphan file not reachable from INDEX.md within 2 hops: {rel}"
                 )
 

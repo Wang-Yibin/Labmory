@@ -1,59 +1,58 @@
 # Research-Memory-Template
 
-面向科研课题的跨会话、跨 AI Agent 按需记忆母版仓库。
+为每个课题建立一份独立、可追溯的科研记忆。面向研究者和后续协作助手，保留个人协作偏好。模板不携带其他课题的结论、路径、账号或执行授权。
 
-## 核心设计
+设计目标是让研究结束后的你能回答两个问题。
 
-- **课题彻底隔离**：本仓库仅作为干净母版；每开一个新课题，通过 `scripts/init_memory.py` 拷贝一份独立的 `AGENTS.md` + `Research-Memory/` 到新课题目录中，不同课题互不串记忆。
-- **低 Token 四级漏斗**：精简 `AGENTS.md`（~35 行） → 路由表 `INDEX.md`（≤60 行） → 文档顶部汇总表 → 按 `[DEC-xxx]` / `[DE-xxx]` 关键词按需读单条。
-- **试错可追溯**：`05_history/dead_ends.md` 用 4 要素（尝试内容 / 现象与证据 / 失效前提 / 重审条件）记录所有试错与负结果，提新方案前先查重，避免反复踩坑。
-- **严格 2 级无损压缩**：`Research-Memory/COMPACT.md` 平时 0 token 不读取；仅在超红线或用户要求时按阶段/概念群横向折叠到同目录 `archive_*.md`，主文件留 1–2 行指针，长期课题上下文开销保持常数级。
+- **研究是怎么走到这一步的？** 按日期回看动机、原始猜想、导师意见、失败、转向和决定，分清当时的判断与事后解释。
+- **论文里的每句话凭什么成立？** 从关键论点找到支持与反对证据、原始材料、分析方法和适用范围。允许结论被削弱或否定。
 
-## 快速上手
+## 初始化
 
-### 1. 为新课题初始化独立记忆
+在本仓库根目录运行，使用 Python 3 标准库。目标应是模板库以外的独立课题根目录。
 
 ```bash
-python3 /home/wangyibin/Research-Memory-Template/scripts/init_memory.py \
-  /path/to/your-new-project \
-  --name "你的课题名称"
+python3 scripts/init_memory.py /path/to/project --name "新课题" --dry-run
+python3 scripts/init_memory.py /path/to/project --name "新课题"
+python3 scripts/check_memory.py /path/to/project
 ```
 
-- 支持 `--dry-run` 预演，不写入文件。
-- 若目标项目已存在 `AGENTS.md`，默认不会覆盖，而是生成 `AGENTS.research-memory.md` 供手动合并（加 `--force` 可强制覆盖）。
+- 默认日期为当天，可传 `--date YYYY-MM-DD`。已有 `AGENTS.md` 始终保留。请把生成的 `AGENTS.research-memory.md` 相关规则手动合入，确认后移走该副本。
+- 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.research-memory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
+- 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“处理当前课题前先读课题根目录 AGENTS.md，再按其指引读取 Research-Memory/INDEX.md。不要扫描其他课题。”模板不改全局设置。
+- 首次只填[目标](template/Research-Memory/01_project/goals.md)和[当前快照](template/Research-Memory/07_progress/current_state.md)，核对[个人偏好](template/Research-Memory/06_collaboration/preferences.md)。没有相应材料的页面留空。
 
-### 2. 日常体检（断链 / 孤儿文档 / 行数红线 / 2 级深度）
+## 日常协作
+
+[AGENTS.md](template/AGENTS.md) 规定读写方式，[INDEX.md](template/Research-Memory/INDEX.md) 只作目录。新会话先读索引，通常再选 0–3 篇，按编号检索具体段落。进入写作或审计时再查原件。不要把全部记忆粘进启动提示。
+
+举例说明一次假说被推翻后如何记录，以下编号仅作示范。
+
+1. 提出 HYP-001 时写下预测、适用范围和能推翻它的结果。探索性观察如实标明，保留提出者和日期。
+2. EXP-003 的对照出现反例。记录执行条件、原始材料位置及版本，核实实验有效性。追加 HYP-001 修订，原预测保留。
+3. 若因此改变方向，在 DEC-002 中记录选择及被放弃的替代方案，时间线只加一行链接。若论文论点 CL-001 受影响，更新证据表，收窄表述或撤回。
+4. 快照只写当前可继续的工作。每项事实保留一个主记录，其他页面用相对链接加编号引用。保留原始材料并定期核查路径、版本和访问权限。
+
+## 开始写论文
+
+先读[时间线](template/Research-Memory/05_history/timeline.md)、[叙事主线](template/Research-Memory/09_paper/story.md)、[论点证据表](template/Research-Memory/04_experiments/evidence.md)。按写作任务回查原件。
+
+| 写作任务 | 优先核查 |
+|---|---|
+| 摘要、引言、相关工作 | 动机、研究缺口、文献原文与最近工作差异 |
+| 方法 | 假说演化、设计取舍、推导成立条件、实际实现 |
+| 实验与图表 | 对照是否可比、筛选规则、负结果、可复现步骤 |
+| 贡献、局限和答辩 | 每个论点的反证、替代解释、最强质疑和证据缺口 |
+
+投稿前逐条检查核心论点能否回到原始材料，并从改变方向的实验正查它影响了哪些结论。找不到证据就补证、收窄或删除表述。叙事顺序可以调整，发现历史不可改写。
+
+## 维护与验证
+
+超长时经同意再按 [COMPACT.md](template/Research-Memory/COMPACT.md) 归档。保留原文，由专题页直链归档。索引不随实验次数增长。敏感记录及原始材料遵循所属课题的保密与备份要求。
 
 ```bash
-python3 /home/wangyibin/Research-Memory-Template/scripts/check_memory.py /path/to/your-new-project
+python3 scripts/check_memory.py template
+python3 -B -m unittest discover -s tests -v
 ```
 
-### 3. 本机多 AI Agent 一次性全局配置（可选，推荐）
-
-为了不在每个课题目录里重复放 `CLAUDE.md`、`GEMINI.md`，可在本机全局配置（如 `~/.claude/CLAUDE.md`、`~/.gemini/GEMINI.md`）中**一次性加入以下 2 行**：
-
-```markdown
-- 新会话首次处理包含 `Research-Memory/INDEX.md` 的项目科研任务时，先读该项目的 `AGENTS.md` 与 `Research-Memory/INDEX.md`。
-- 同一会话内已读过不再重复读取；无 `Research-Memory/` 的目录或与课题无关的纯工具问答直接跳过。
-```
-
-## 模板结构
-
-```text
-template/
-├── AGENTS.md                        # 精简读写协议（唯一项目入口）
-└── Research-Memory/
-    ├── INDEX.md                     # 热层：触发条件 + 关键词路由表（≤60 行）
-    ├── COMPACT.md                   # 按需无损折叠协议（严格 2 级，平时不读）
-    ├── 01_project/goals.md          # 课题目标、论文命题与证伪边界
-    ├── 02_decisions/decisions.md    # [DEC-xxx] 已拍板决策与重审条件
-    ├── 03_insights/hypotheses.md    # 科研假说、反例与适用边界
-    ├── 04_experiments/experiments.md# 实验总表与证据指针
-    ├── 05_history/dead_ends.md      # [DE-xxx] 试错与负结果 4 要素台账
-    ├── 06_collaboration/
-    │   ├── preferences.md           # 研究者通用协作偏好
-    │   └── lessons.md               # 本课题工程与协作教训
-    └── 07_progress/
-        ├── current_state.md         # 热层：最新快照（≤30 行）
-        └── open_questions.md        # 待决问题清单
-```
+检查器接受课题根目录或记忆目录。缺少索引或快照、普通 Markdown 相对链接断开、两跳内不可达、实例残留初始化占位符均返回非零。目录过深、行数或字符量超限、规则合并提示仅告警。检查器不核验网页、锚点、编号指向、科学真实性或归档内容完整性。字符数仅用于预警，不等同于模型 token 数。
