@@ -12,7 +12,7 @@ Open your research project in an AI assistant that can edit files. Give it the [
 
 > Can you set up https://github.com/Wang-Yibin/Labmory for this study?
 
-If you have already discussed Labmory, “Let’s use it here” can be enough. Use your own words. You can also ask for a specific language, such as “Keep my research notes in English.”
+If you have already discussed Labmory, “Let’s use it here” can be enough. Use your own words. Your explicit language choice comes first. Otherwise, a request in Chinese selects Simplified Chinese. All other requests default to English.
 
 **What you get.** The assistant sets up one language in your project. Research notes stay local by default. The assistant maintains them during collaboration. No background process watches your files.
 
@@ -91,7 +91,7 @@ python3 -B -m unittest discover -s tests -v
 
 Use the conversation to identify the requested setup and target project. Ask only if missing information would change the action.
 
-1. **Identify the project and language.** Use the specified directory or the project root established in context. Honor an explicit memory language. Otherwise pass `--lang zh` for a Chinese conversation or `--lang en` for English and other languages. Ignore the language of quoted text, the README and the server locale.
+1. **Identify the project and language.** Use the specified directory or the project root established in context. Honor an explicit memory language. If the requested language is unavailable, explain the options and ask which to use. When unspecified, pass `--lang zh` for deployment requests written in Chinese and `--lang en` for all others. Ignore the language of quoted text, the README and the server locale.
 2. **Initialize.** Obtain or reuse a Labmory checkout outside the project. From that checkout run `python3 scripts/init_memory.py "<project-root>" --lang en`, substituting the language selected above. Cloning alone leaves the project uninitialized. If `Labmory/` already exists, inspect it and skip reinitialization. Avoid `--force`.
 3. **Preserve local instructions.** If a merge draft is generated, integrate compatible rules into the project's existing `AGENTS.md`. Ask about substantive conflicts. Remove the newly generated draft only after verifying the merge. Check the Git ignore rules in the privacy section.
 4. **Start collaborating.** Read the project instructions and index in this session. Use defaults for new studies without a questionnaire. For ongoing work, follow the reconstruction guidance above. Skip research discovery for installation-only requests.
@@ -102,12 +102,12 @@ Use the conversation to identify the requested setup and target project. Ask onl
 Run from this repository with Python 3.9+ and the standard library. Choose a project directory outside this repository.
 
 ```bash
-python3 scripts/init_memory.py /path/to/project --name "My study" --dry-run
-python3 scripts/init_memory.py /path/to/project --name "My study"
+python3 scripts/init_memory.py /path/to/project --name "My study" --lang en --dry-run
+python3 scripts/init_memory.py /path/to/project --name "My study" --lang en
 python3 scripts/check_memory.py /path/to/project
 ```
 
-**For direct CLI use**, the default `--lang auto` checks the first nonempty value of `LC_ALL`, `LC_MESSAGES` and `LANG`. Chinese locales select Simplified Chinese (`template/zh/`). Other or missing locales select English (`template/en/`). The script cannot see a chat. Preview the selection with `--dry-run`. Only one language is copied. A language change does not translate existing research.
+For manual setup, use `--lang zh` for Simplified Chinese or `--lang en` for English. The script cannot read conversations. It defaults to English when the flag is omitted, regardless of system locale.
 
 The installer creates `AGENTS.md` and `Labmory/` at the project root. Use `--date YYYY-MM-DD` to override today's date.
 

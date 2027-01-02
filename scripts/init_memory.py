@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import os
 from datetime import date
 from pathlib import Path
 import shutil
@@ -14,17 +13,6 @@ import tempfile
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = {lang: REPO_ROOT / "template" / lang for lang in ("zh", "en")}
-
-
-def resolve_language(lang: str) -> str:
-    if lang != "auto":
-        return lang
-    for key in ("LC_ALL", "LC_MESSAGES", "LANG"):
-        value = os.environ.get(key, "").strip()
-        if value:
-            tag = value.lower().split(".")[0].split("@")[0].replace("-", "_")
-            return "zh" if tag.split("_")[0] == "zh" else "en"
-    return "en"
 
 
 def render_text(text: str, project_name: str, init_date: str) -> str:
@@ -66,8 +54,8 @@ def parse_args() -> argparse.Namespace:
         help="Preview files to be created without writing to disk.",
     )
     parser.add_argument(
-        "--lang", choices=("auto", *TEMPLATES), default="auto",
-        help="Template language. Auto selects Chinese for zh locales, English otherwise.",
+        "--lang", choices=tuple(TEMPLATES), default="en",
+        help="Template language: zh for Simplified Chinese or en for English (default).",
     )
     return parser.parse_args()
 
@@ -82,7 +70,7 @@ def main() -> int:
     project_name = args.name or target_root.name
     init_date = args.date
 
-    lang = resolve_language(args.lang)
+    lang = args.lang
     template_dir = TEMPLATES[lang]
     if not template_dir.is_dir():
         print(f"[ERROR] Template directory not found: {template_dir}", file=sys.stderr)

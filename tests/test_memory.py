@@ -77,8 +77,8 @@ class MemoryTests(unittest.TestCase):
 
     def test_language_selection(self):
         for i, (lang, messages, all_locale, override, expected) in enumerate([
-            ("zh_CN.UTF-8", "", "", None, "zh"),
-            ("en_US", "zh-TW", "", "auto", "zh"),
+            ("zh_CN.UTF-8", "", "", None, "en"),
+            ("en_US", "zh-TW", "zh_CN", None, "en"),
             ("zh_CN", "zh_CN", "C", None, "en"),
             ("", "", "", None, "en"),
             ("de_DE", "", "", None, "en"),

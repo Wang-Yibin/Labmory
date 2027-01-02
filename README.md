@@ -14,7 +14,7 @@
 
 > 帮我把 https://github.com/Wang-Yibin/Labmory 用到这个课题里。
 
-如果之前已经聊过 Labmory，说“就用这个吧，帮我接上”也可以。助手默认按对话语言选择模板。你也可以明确告诉它“科研记录请用英文”。
+如果之前已经聊过 Labmory，说“就用这个吧，帮我接上”也可以。助手优先采用你指定的语言。未指定时，用中文提出部署请求会安装简体中文版，其他语言默认安装英文版。
 
 **安装后会得到什么？** 课题里只安装一种语言。科研记录默认保留在本地，由助手在协作时维护，没有后台程序监控文件。
 
@@ -116,7 +116,7 @@ python3 -B -m unittest discover -s tests -v
 
 根据上下文判断部署意图和目标课题，明确时直接执行，有歧义时只询问影响操作的关键信息。
 
-1. **确定目标与语言。** 优先使用指定目录，否则用上下文明确的课题根目录。优先按指定的记忆语言，否则按用户的对话语言显式传入 `--lang zh`（中文）或 `--lang en`（英文及其他语言）。不要根据 README、引用内容或服务器语言猜测。
+1. **确定目标与语言。** 优先使用指定目录，否则用上下文明确的课题根目录。用户指定的记忆语言优先。未指定时，看用户提出部署请求所用的语言，中文传 `--lang zh`，其余传 `--lang en`。忽略引文、README 语言和系统区域。若明确指定了尚未提供的语言，先说明支持范围并询问选择。
 2. **接入课题。** 在课题外获取或复用 Labmory 源码。从仓库根目录运行 `python3 scripts/init_memory.py "<课题根目录>" --lang zh`，按上一步替换语言参数。仅克隆仓库还没有接入课题。若已有 `Labmory/`，先核查现状，跳过重复初始化，不用 `--force`。
 3. **保留原有规则。** 如生成合并稿，保留原有指令，将不冲突的规则合入课题的 `AGENTS.md`，确认合并完整后再移走本次生成的草稿。实质冲突请用户裁决。核对“Git 与科研记录”中的忽略规则。
 4. **开始协作。** 当次读取课题指令和索引。新课题用默认偏好直接开始，不发问卷。已有研究按“中途引入 Labmory”补录。若用户只要求安装，跳过资料调查。
@@ -124,13 +124,13 @@ python3 -B -m unittest discover -s tests -v
 
 ## 手动初始化
 
-直接运行脚本默认为 `--lang auto`，依次取 `LC_ALL`、`LC_MESSAGES`、`LANG` 中首个非空值。中文区域使用简体中文模板 `template/zh/`，其余或未设置时使用英文模板 `template/en/`。脚本看不到聊天内容。用 `--dry-run` 预览。切换对话语言不会重写已有记录，请勿用 `--force` 翻译旧课题。
+手动运行脚本时，用 `--lang zh` 选择简体中文，`--lang en` 选择英文。脚本无法读取对话，省略参数时默认英文，不读取系统区域设置。
 
 在本仓库根目录运行，使用 Python 3.9+ 标准库。目标应是模板库以外的独立课题根目录。初始化仅复制选定语言的模板，在课题根目录生成 `AGENTS.md` 和 `Labmory/`。新会话从 `Labmory/INDEX.md` 查找记忆。
 
 ```bash
-python3 scripts/init_memory.py /path/to/project --name "新课题" --dry-run
-python3 scripts/init_memory.py /path/to/project --name "新课题"
+python3 scripts/init_memory.py /path/to/project --name "新课题" --lang zh --dry-run
+python3 scripts/init_memory.py /path/to/project --name "新课题" --lang zh
 python3 scripts/check_memory.py /path/to/project
 ```
 
