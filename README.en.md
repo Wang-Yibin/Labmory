@@ -89,16 +89,7 @@ python3 -B -m unittest discover -s tests -v
 ```
 ## Installation guide for AI agents
 
-The commands below assume you are in a Labmory checkout. Replace the example path and language before running them.
-
-Infer the requested outcome from the conversation. Treat examples as illustrations, never as trigger phrases. Allow shorthand, pronouns, informal wording and requests phrased as questions. When intent and scope are clear, proceed without asking the user to repeat themselves. If ambiguity changes what you would do, ask one focused question.
-
-| What the user might say | How to respond |
-|---|---|
-| “Could this help me track experiments?” | Explain capabilities and limits. A mention, bare link or inquiry alone does not authorize writes. |
-| “Just grab the repo for now.” | Download the source only. Leave the research project untouched. |
-| “Could you add it to this project too?” | Set it up when context identifies the tool and project. |
-| “Install locally.” | Use the established target. If unclear, ask whether they want only a download or which project to initialize. |
+Use the conversation to identify the requested setup and target project. Ask only if missing information would change the action.
 
 1. **Identify the project and language.** Use the specified directory or the project root established in context. Honor an explicit memory language. Otherwise pass `--lang zh` for a Chinese conversation or `--lang en` for English and other languages. Ignore the language of quoted text, the README and the server locale.
 2. **Initialize.** Obtain or reuse a Labmory checkout outside the project. From that checkout run `python3 scripts/init_memory.py "<project-root>" --lang en`, substituting the language selected above. Cloning alone leaves the project uninitialized. If `Labmory/` already exists, inspect it and skip reinitialization. Avoid `--force`.
