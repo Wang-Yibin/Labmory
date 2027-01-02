@@ -26,6 +26,45 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stdout)
         return result.stdout
 
+    def test_nested_experiments_and_archive(self):
+        for lang in ("zh", "en"):
+            project = self.project / lang
+            self.cli("init", project, "--lang", lang)
+            d = project / "Labmory/04_experiments"
+            root = d / "experiments.md"
+            with root.open("a") as stream:
+                stream.write("\n[G01](G01.md) [G02](G02.md)\n")
+            (d / "G01.md").write_text("A / trial EXP-001 [See G02](G02.md)")
+            (d / "G02.md").write_text("[G07](G07.md) [EXP-001](G01.md)")
+            (d / "G07.md").write_text("[Parent](G02.md) [G08](G08.md)")
+            leaf = d / "G08.md"
+            leaf.write_text("B / trial EXP-002 [EXP-003](archive_B.md)\n" + "row\n" * 299)
+            (d / "archive_B.md").write_text("EXP-003 B / trial [Back](G08.md)")
+            self.assertNotIn("[WARN]", self.cli("check", project))
+            with leaf.open("a") as stream:
+                stream.write("[Other](other.md)\n")
+            (d / "other.md").write_text("Unrelated note")
+            report = self.cli("check", project, code=1)
+            self.assertIn("G08.md exceeds 300", report)
+            self.assertIn("Orphan", report)
+            self.assertIn("other.md", report)
+
+    def test_group_link_failures(self):
+        self.cli("init", self.project, "--lang", "zh")
+        d = self.mem / "04_experiments"
+        for root, first, second, error in [
+            ("[G01](G01.md) [G02](G02.md)", "[G02](G02.md)", "", "Multiple parents"),
+            ("[See G01](G01.md)", "[G02](G02.md)", "[G01](G01.md)", "cycle"),
+            ("[G01](G01.md)", "[See G02](G02.md)", "", "Missing parent"),
+            ("[G01](G01.md)", "[G02](G01.md)", "", "Invalid child"),
+            ("[G01](G01.md)", "[G02](G02.md)", "[G03](G03.md)", "Broken link"),
+        ]:
+            with self.subTest(error=error):
+                (d / "experiments.md").write_text(root)
+                (d / "G01.md").write_text(first)
+                (d / "G02.md").write_text(second)
+                self.assertIn(error, self.cli("check", self.project, code=1))
+
     def test_clean_start(self):
         self.cli("check", ROOT / "template" / "zh")
         self.cli("init", self.project, "--dry-run")

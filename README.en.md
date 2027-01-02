@@ -61,6 +61,8 @@ Review project instructions for sensitive details before committing them. Ignore
 
 [Project instructions](template/en/AGENTS.md) guide the assistant. Read the [index](template/en/Labmory/INDEX.md) and [preferences](template/en/Labmory/06_collaboration/preferences.md) together, then consult the topics relevant to the task. Search by ID, heading or keyword. If evidence is missing, broaden the search and check original sources.
 
+**Finding past work.** Start with [one study table](template/en/Labmory/04_experiments/experiments.md). As needed, agree on groups by stage or question and nest them through Markdown links. Track the last, best comparable and adopted results separately per group. Search archives directly by ID or narrow down by keyword. For current results, check the relevant sources only. No background process scans runs or updates records.
+
 There is no background monitor or initial questionnaire. The assistant should update substantive progress and briefly report changes. Request review before writing if preferred. Clarify lasting preferences explicitly or confirm a recurring need when asked. Keep current settings only. Preferences never grant permissions or weaken evidence standards.
 
 For example, record a prediction as HYP-001 before testing. If EXP-003 contradicts it, verify the study, preserve the prediction and append a dated revision. Link any change of direction to DEC-002. Narrow or withdraw CL-001 if affected. Maintain each fact in one place.
@@ -80,7 +82,9 @@ Before submission trace each central claim back to primary sources. Follow pivot
 
 ## Maintenance
 
-[Archive with consent](template/en/Labmory/COMPACT.md). Keep original entries and link archives from topics. The checker accepts a project root or its memory directory. It flags missing index or snapshot, broken relative links, unreachable pages beyond two hops and unexpanded placeholders. Depth, pending merges and size limits trigger warnings. The language marker in Labmory/INDEX.md sets character warnings for AGENTS.md and preferences.md. English uses 3,500 and 1,000 characters respectively, Chinese 2,500 and 600. Both use 50 and 30 lines. The checker cannot verify web pages, anchors, scientific truth or archival completeness.
+[Archive with consent](template/en/Labmory/COMPACT.md). Keep original entries and link archives from topics. The checker accepts a project root or its memory directory. It flags missing index or snapshot, broken relative links, ordinary notes beyond two hops and unexpanded placeholders. Depth, pending merges and size limits trigger warnings. The language marker in Labmory/INDEX.md sets character warnings for AGENTS.md and preferences.md. English uses 3,500 and 1,000 characters respectively, Chinese 2,500 and 600. Both use 50 and 30 lines. The checker cannot verify web pages, anchors, scientific truth or archival completeness.
+
+Experiment indexes and group pages warn above 300 lines or 30,000 characters. The checker allows deeper group trees and directly linked group archives. It flags mismatched child links, missing or multiple parents and cycles. Verify grouping, freshness and comparability against the sources.
 
 ```bash
 python3 scripts/check_memory.py template/en
