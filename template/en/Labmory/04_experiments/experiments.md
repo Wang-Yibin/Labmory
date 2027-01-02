@@ -5,7 +5,7 @@
 | EXP ID and date | Question or prediction | Design, controls and measures | Results, units and uncertainty | Validity | Source and version |
 |---|---|---|---|---|---|
 
-Start with the table above. Search this directory, including archives, for the exact EXP ID. For vague queries, narrow by group, alias or stage before searching dates, methods or metrics. For many hits, inspect file names and counts first. Check conditions and versions. If several matches remain, show the differences and ask. Read only matching passages.
+Start with the table above. Put scope, findings and exceptions above each group table. Read that summary or filter by ID first, then check relevant sources. Reserve full tables for comprehensive reviews. Avoid concatenating large group pages. Search this directory, including archives, for the exact EXP ID. For vague queries, narrow by group, alias or stage before searching dates, methods or metrics. For many hits, inspect file names and counts first. Check conditions and versions. If several matches remain, show the differences and ask. Read only matching passages.
 
 ## Group navigation (optional)
 
@@ -23,7 +23,13 @@ For example, write `[G02](G02.md) | Stage two` here and `[G07](G07.md) | Equal b
 
 A failed retry may be the last record. It does not replace the best or adopted result. Leave unknowns blank. Update the summary and affected [claim evidence](evidence.md) with results. A failed retry in G07 changes its last entry and failure notes, leaving its siblings untouched.
 
+## Evidence paths
+
+For repeated paths link the common root once and state the pattern, e.g. `[Sources](../../runs/)` with `{run}/result.json`. Store just the exact directory name (e.g. `run_007`) per row. Give explicit locations for exceptions, retries or scattered sources. The checker validates only explicit links. Expand the pattern and verify the cited files and run identities when checking results.
+
 ## Verification and summaries
+
+- If a summary conflicts with a run, match versions, run IDs and attempts first. Check execution in that attempt’s records, acceptance in the final review and live activity against current evidence. Preserve conflicting sources and flag unresolved status.
 
 - Use recorded results for ordinary recall. For current results, compare the group manifest or sources with previous coverage. Check additions, pending runs, retries, failures and replacements under existing names. Verify IDs and versions or digests beyond timestamps. If coverage is uncertain, give the last verified scope and gaps without claiming currency. In read-only mode report differences only.
 - Record stable paths and table names, line ranges or search terms. Filter and aggregate locally. For repeated comparisons reuse existing tables or optionally derive a CSV keyed by EXP and run ID with group, protocol, budget, metrics, units, validity and source. Rank only valid comparable results. Explain exclusions and resolve conflicts against originals.

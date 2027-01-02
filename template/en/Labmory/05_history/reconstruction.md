@@ -33,6 +33,9 @@ Avoid suggesting answers. Follow up on leads, verify and report your revised und
 
 ## 4. Record and hand off
 
+- For verified reconstructions consult Labmory first. Retain older notes as sources for gaps, conflicts or provenance checks.
+- Distinguish a hypothesis’s recalled origin, earliest documented appearance with source, and reconstruction date. The earliest record only shows the idea existed by then. Leave unknown dates open.
+
 - Separate event and recording dates. Cite sources. Label individual statements as verified, recalled by the researcher, inferred or unknown. The result may be verified while the motivation is recalled. Keep earlier views and reasons for corrections.
 - Use the [index](../INDEX.md) to file details. Give each turning point one [timeline](timeline.md) row linked to the relevant hypothesis, decision, study or negative result. Update [evidence](../04_experiments/evidence.md) including counterexamples. Avoid copying sensitive material, transcripts or long logs.
 - Refresh the [snapshot](../07_progress/current_state.md). Put conflicts and unchecked sources in [open questions](../07_progress/open_questions.md) with the next place to look. Resume from gaps.
