@@ -73,6 +73,7 @@ Initialization installs the [query script](scripts/query_memory.py). Existing pr
 
 ```bash
 python3 Labmory/query_memory.py tree
+python3 Labmory/query_memory.py get experiments
 python3 Labmory/query_memory.py get G01
 python3 Labmory/query_memory.py get EXP-026
 python3 Labmory/query_memory.py search "gradient" "depth" --scope experiments
@@ -81,7 +82,7 @@ python3 Labmory/query_memory.py links CL-001
 python3 Labmory/query_memory.py links EXP-026 --reverse
 ```
 
-Get group summaries or find IDs in heading sections, rows and mentions. Group IDs are case-insensitive. For non-ID text, `get` announces a fallback to search. Unmatched valid IDs stay empty. Pass separate search terms to match them on one line. `--scope` matches part of a relative path. Follow pagination hints (10 items by default, 30 for `tree` and `group`, CSV metadata on stderr). Group reads ordinary pipe tables on one page only. Use `group experiments` for ungrouped work. Mentions do not imply support. For [shared paths](template/en/Labmory/04_experiments/experiments.md), put the root link and backtick pattern on one line with exact column names in braces. Paths are hints only. The tool does not read evidence files. Check originals before assuming a record is absent.
+`get experiments` returns the overview before the first table. Find IDs in heading sections, rows and mentions. Write each ID in full, e.g. `CL-001, CL-002`. Bare numbers cannot be traced back. Read Markdown directly for full topics. Group IDs are case-insensitive. For non-ID text, `get` announces a fallback to search. Unmatched valid IDs stay empty. Pass separate search terms to match them on one line. `--scope` matches part of a relative path. Follow pagination hints (10 items by default, 30 for `tree` and `group`, CSV metadata on stderr). Group reads ordinary pipe tables on one page only. Use `group experiments` for ungrouped work. Mentions do not imply support. For [shared paths](template/en/Labmory/04_experiments/experiments.md), put the root link and backtick pattern on one line with exact column names in braces. Paths are hints only. The tool does not read evidence files. Check originals before assuming a record is absent.
 
 ## Writing a paper
 

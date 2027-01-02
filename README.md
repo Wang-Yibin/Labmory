@@ -96,6 +96,7 @@ Labmory 面向实验、理论、计算、定性及混合方法研究。各专题
 
 ```bash
 python3 Labmory/query_memory.py tree
+python3 Labmory/query_memory.py get experiments
 python3 Labmory/query_memory.py get G01
 python3 Labmory/query_memory.py get EXP-026
 python3 Labmory/query_memory.py search "梯度" "跨层" --scope experiments
@@ -104,7 +105,7 @@ python3 Labmory/query_memory.py links CL-001
 python3 Labmory/query_memory.py links EXP-026 --reverse
 ```
 
-按组查摘要，按编号查标题段、表格行及提及位置。组号不区分大小写。`get` 收到非编号文本时提示并转为关键词搜索，合法编号无匹配时不回退。多个关键词用空格分隔，须在同一行，`--scope` 匹配相对路径。默认每页 10 项（`tree` 和 `group` 各 30），依提示继续，CSV 分页信息写入标准错误。`group` 读取普通竖线表格，不递归汇总子组；未分组用 `group experiments`。引用只表示文字关联，不代表支持。按[公共路径规则](template/zh/Labmory/04_experiments/experiments.md)在同一行写根链接和反引号路径，花括号内须与列名一致。展开仅为线索，不读取原件。查不到时核对原文，不能据此断言没有记录。
+`get experiments` 返回实验主页首张表之前的摘要。按编号查标题段、表格行及提及位置。并列引用逐个写全，如 `CL-001、CL-002`，省略前缀的数字无法反查。专题全文直接读对应 Markdown。组号不区分大小写。`get` 收到非编号文本时提示并转为关键词搜索，合法编号无匹配时不回退。多个关键词用空格分隔，须在同一行，`--scope` 匹配相对路径。默认每页 10 项（`tree` 和 `group` 各 30），依提示继续，CSV 分页信息写入标准错误。`group` 读取普通竖线表格，不递归汇总子组；未分组用 `group experiments`。引用只表示文字关联，不代表支持。按[公共路径规则](template/zh/Labmory/04_experiments/experiments.md)在同一行写根链接和反引号路径，花括号内须与列名一致。展开仅为线索，不读取原件。查不到时核对原文，不能据此断言没有记录。
 
 ## 开始写论文
 

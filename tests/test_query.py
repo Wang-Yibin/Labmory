@@ -61,6 +61,28 @@ class QueryTests(unittest.TestCase):
         self.query("group", "../other", code=2)
         self.query("tree", "--limit", "0", code=2)
 
+    def test_experiments_overview(self):
+        for name in ("experiments", "EXPERIMENTS", "Experiments"):
+            result = self.query("get", name).stdout
+            self.assertIn("04_experiments/experiments.md:1", result)
+            self.assertIn("实验总览", result)
+            self.assertNotIn("fallback", result)
+            self.assertNotIn("子组链接", result)
+            self.assertNotIn("G01.md", result)
+        self.assertIn("G01.md", self.query("links", "experiments").stdout)
+
+    def test_full_ids_in_parallel_citations(self):
+        with (self.d / "experiments.md").open("a") as f:
+            f.write("\n|ID|Claims|\n|---|---|\n"
+                    "| EXP-007 | [CL-001](evidence.md)、[CL-002](evidence.md) |\n")
+        with (self.d / "evidence.md").open("a") as f:
+            f.write("See CL-001、CL-002\n")
+        forward = self.query("links", "EXP-007").stdout
+        self.assertIn("CL-001 CL-002", forward)
+        reverse = self.query("links", "CL-002", "--reverse").stdout
+        self.assertIn("experiments.md:", reverse)
+        self.assertIn("evidence.md:", reverse)
+
     def test_get_fallback_only_for_non_ids(self):
         args = ("Old test", "--scope", "archive", "--limit", "1")
         fallback = self.query("get", *args).stdout

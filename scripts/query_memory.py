@@ -56,6 +56,7 @@ def location(path, i):
 
 
 def group_path(key):
+    key = "experiments" if key.casefold() == "experiments" else key.upper()
     if key == "experiments" or GROUP.fullmatch(key):
         path = ROOT / "04_experiments" / (key + ".md")
         if path.is_file() and not path.is_symlink() and not path.parent.is_symlink():
@@ -163,7 +164,7 @@ def main():
     parser = argparse.ArgumentParser(description="Read local notes. Use Markdown for gaps and verify sources.")
     cmds = parser.add_subparsers(dest="action", required=True)
     for name, help_text in [
-        ("tree", "topics and groups"), ("get", "ID matches or group summary"),
+        ("tree", "topics and groups"), ("get", "ID matches or summary of G01 / experiments"),
         ("search", "all terms on one line"), ("group", "table rows, e.g. G01 or experiments"),
         ("links", "ID references and links, or --reverse mentions"),
     ]:
@@ -187,15 +188,15 @@ def main():
     if args.action == "tree":
         results = list(tree())
     elif args.action == "group":
-        key = args.terms[0].upper()
-        path = group_path("experiments" if key == "EXPERIMENTS" else key)
+        path = group_path(args.terms[0])
         if not path:
             parser.error("Unknown group. Check tree or search the original Markdown.")
         results = list(rows(read(path)))
         if csv_mode and len({tuple(labels) for _, labels, _ in results}) > 1:
             parser.error("Mixed table schemas. Use --format text or read Markdown.")
     else:
-        if args.action != "search" and not ID.fullmatch(args.terms[0].upper()):
+        key = args.terms[0].upper()
+        if args.action != "search" and key != "EXPERIMENTS" and not ID.fullmatch(key):
             if args.action != "get" or not args.terms[0].strip():
                 parser.error("Expected ID such as EXP-001. Use search for free text.")
             print("[fallback: non-ID -> search]")

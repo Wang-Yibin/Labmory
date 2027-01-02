@@ -1,5 +1,7 @@
 # Experiments and studies
 
+Use `tree` for groups and `group experiments` for tables on this page.
+
 ## Study index
 
 | EXP ID and date | Question or prediction | Design, controls and measures | Results, units and uncertainty | Validity | Source and version |
