@@ -105,7 +105,12 @@ def main() -> int:
         warnings.append(f"AGENTS.md missing. Verify new sessions read {folder}/INDEX.md.")
     elif f"{folder}/INDEX.md" not in agents.read_text(encoding="utf-8"):
         warnings.append(f"AGENTS.md has no explicit {folder}/INDEX.md entry.")
-    limits = {index_path: (60, 2500), current_state_path: (30, 2000), agents: (50, 2500)}
+    limits = {
+        index_path: (60, 2500),
+        current_state_path: (30, 2000),
+        mem_root / "06_collaboration" / "preferences.md": (15, 400),
+        agents: (50, 2500),
+    }
     for md in all_md + ([agents] if agents.is_file() else []):
         rel = md.name if md == agents else md.relative_to(mem_root)
         if md != agents and len(rel.parts) > 2:

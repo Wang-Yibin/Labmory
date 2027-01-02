@@ -35,6 +35,16 @@ class MemoryTests(unittest.TestCase):
             self.assertIn("2026-01-01", (path / "Labmory/01_project/goals.md").read_text())
             self.assertNotIn("[WARN]", self.cli("check", path))
 
+    def test_preference_limits_warn_without_changing_user_content(self):
+        self.cli("init", self.project)
+        prefs = self.mem / "06_collaboration/preferences.md"
+        for body, warn in [("短行\n" * 15, False), ("短行\n" * 16, True),
+                           ("字" * 400, False), ("字" * 401, True)]:
+            prefs.write_text(body)
+            report = self.cli("check", self.project)
+            self.assertEqual("preferences.md exceeds" in report, warn)
+            self.assertEqual(prefs.read_text(), body)
+
     def test_gitignore(self):
         self.project.mkdir()
         ignore = self.project / ".gitignore"
