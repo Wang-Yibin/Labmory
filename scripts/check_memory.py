@@ -14,7 +14,8 @@ FENCE_RE = re.compile(r"^```")
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 
-TEMPLATE = Path(__file__).resolve().parents[1] / "template"
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATES = (ROOT / "template", ROOT / "template-en")
 PLACEHOLDERS = ("{{PROJECT_NAME}}", "{{INIT_DATE}}")
 
 
@@ -108,7 +109,7 @@ def main() -> int:
     limits = {
         index_path: (60, 2500),
         current_state_path: (30, 2000),
-        mem_root / "06_collaboration" / "preferences.md": (20, 600),
+        mem_root / "06_collaboration" / "preferences.md": (30, 600),
         agents: (50, 2500),
     }
     for md in all_md + ([agents] if agents.is_file() else []):
@@ -116,7 +117,7 @@ def main() -> int:
         if md != agents and len(rel.parts) > 2:
             warnings.append(f"Depth > 2 levels ({rel}): keep archives flat.")
         text = md.read_text(encoding="utf-8")
-        if mem_root.parent != TEMPLATE and any(token in text for token in PLACEHOLDERS):
+        if mem_root.parent not in TEMPLATES and any(token in text for token in PLACEHOLDERS):
             errors.append(f"Unresolved template placeholder in {rel}")
         if md != mem_root / "COMPACT.md" and not md.name.startswith("archive_"):
             lines, chars = limits.get(md, (120, 8000))

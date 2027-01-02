@@ -1,5 +1,7 @@
 """Exercise public entry points against disposable projects."""
+import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -16,10 +18,10 @@ class MemoryTests(unittest.TestCase):
         self.project = Path(tmp.name) / "new project"
         self.mem = self.project / "Labmory"
 
-    def cli(self, command, *args, code=0):
+    def cli(self, command, *args, code=0, env=None):
         result = subprocess.run(
             [sys.executable, "-B", ROOT / "scripts" / f"{command}_memory.py", *args],
-            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         )
         self.assertEqual(result.returncode, code, result.stdout)
         return result.stdout
@@ -38,12 +40,52 @@ class MemoryTests(unittest.TestCase):
     def test_preference_limits_warn_without_changing_user_content(self):
         self.cli("init", self.project)
         prefs = self.mem / "06_collaboration/preferences.md"
-        for body, warn in [("短行\n" * 20, False), ("短行\n" * 21, True),
+        for body, warn in [("短行\n" * 30, False), ("短行\n" * 31, True),
                            ("字" * 600, False), ("字" * 601, True)]:
             prefs.write_text(body)
             report = self.cli("check", self.project)
             self.assertEqual("preferences.md exceeds" in report, warn)
             self.assertEqual(prefs.read_text(), body)
+
+    def test_template_parity(self):
+        zh, en = ROOT / "template", ROOT / "template-en"
+        def manifest(root):
+            return {file.relative_to(root): sorted(re.findall(
+                r"\]\(([^)]+)\)|({{[A-Z_]+}})", file.read_text()))
+                for file in root.rglob("*.md")}
+        self.assertEqual(manifest(zh), manifest(en))
+        for root in (zh, en):
+            self.assertNotIn("[WARN]", self.cli("check", root))
+        for file in en.rglob("*.md"):
+            self.assertNotRegex(file.read_text(), r"[一-鿿]")
+
+    def test_language_selection(self):
+        for i, (lang, messages, all_locale, override, expected) in enumerate([
+            ("zh_CN.UTF-8", "", "", None, "zh"),
+            ("en_US", "zh-TW", "", "auto", "zh"),
+            ("zh_CN", "zh_CN", "C", None, "en"),
+            ("", "", "", None, "en"),
+            ("de_DE", "", "", None, "en"),
+            ("zh_CN", "", "", "en", "en"),
+            ("en_US", "", "", "zh", "zh"),
+        ]):
+            path = self.project / str(i)
+            env = dict(os.environ, LANG=lang, LC_MESSAGES=messages, LC_ALL=all_locale)
+            args = [path, "--date", "2027-01-02"] + (["--lang", override] if override else [])
+            preview = self.cli("init", *args, "--dry-run", env=env)
+            self.assertIn(f"lang={expected}", preview)
+            self.assertFalse(path.exists())
+            self.cli("init", *args, env=env)
+            source = ROOT / ("template" if expected == "zh" else "template-en")
+            files = {p.relative_to(path) for p in path.rglob("*.md")}
+            self.assertEqual(files, {p.relative_to(source) for p in source.rglob("*.md")})
+            for f in files:
+                content = (source / f).read_text(encoding="utf-8")
+                rendered = content.replace("{{PROJECT_NAME}}", path.name).replace(
+                    "{{INIT_DATE}}", "2027-01-02")
+                self.assertEqual((path / f).read_text(encoding="utf-8"), rendered)
+            self.assertNotIn("[WARN]", self.cli("check", path))
+        self.cli("init", self.project / "bad", "--lang", "bad", code=2)
 
     def test_gitignore(self):
         self.project.mkdir()

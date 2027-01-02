@@ -1,102 +1,86 @@
 # Labmory
 
-**一套面向研究者与 AI Agent 的轻量级、论文导向的长期科研记忆框架。**
+English | [简体中文](README.zh-CN.md)
+
+**A lightweight research memory framework for researchers and AI assistants.**
 
 > Preserve the journey. Connect the evidence. Advance the research.
->
-> 留存科研历程，串联科学证据，推动研究前行。
 
-Labmory 以独立科研课题为单位，通过结构化 Markdown 框架，将研究动机、灵感与猜想、科学假说、理论推导、实验验证和原始证据关联起来。它也记录失败的尝试、关键决策和改变研究方向的发现，让研究者能够回顾一个想法如何提出、受到质疑，又如何在新证据的推动下逐步修正。
+Labmory keeps a project's research history in linked Markdown files. It connects questions and hypotheses to derivations, experiments, source materials and paper claims. It also preserves failed attempts, disagreements and the reasons a team changed course.
 
-**跨会话、跨 AI Agent 接续研究。** 科研记忆保存在课题目录中。开启新会话、更换 AI Agent 或切换大语言模型时，只要助手能读取同一份记录，就可以按需了解课题背景、已有结论、走过的弯路和待解决的问题，减少重复解释和重复探索。
+- **Resume across sessions and assistants.** Give a new assistant access to the same project files. It can look up relevant decisions and open questions without loading an entire conversation.
+- **Trace claims back to evidence.** Check what a result actually supports, where it fails and what a reviewer could reasonably challenge.
+- **Recover earlier work.** Use existing notes, visible discussions and results to find turning points. Targeted questions help recover forgotten context while keeping recollections distinct from verified facts.
 
-**从论文论点追溯原始证据。** 写作时，研究者可以从一项候选贡献回查最初的科学问题、验证过程、原始数据及反例，判断证据能支持多大范围的结论，也可以沿时间线回顾认识的演变，梳理论文主线并找出仍需补充的证据。
+Choose the records that fit your field. A mathematician might record a proof and its counterexamples. A historian might compare sources. A qualitative researcher might document coding decisions and competing interpretations. Store only authorized references to sensitive material.
 
-**为已有课题重建科研记忆。** 即使课题已进行数月，Labmory 也能引导助手结合可见的历史对话、研究笔记、实验记录和阶段报告，找出尚未解释的转折，向研究者提出具体问题。经核实的事实、研究者的回忆和仍待验证的推断分开记录。
+## Quick start
 
-Labmory 希望帮助研究者找回过去逐渐淡忘的科研经历，也让今天积累的认识在未来仍有据可查。
-
-## 不同学科如何使用
-
-Labmory 面向实验、理论、计算、定性及混合方法研究。各专题按需使用，无需为填满模板而补做实验或设置量化指标。
-
-例如，数学研究可以在“方法与理论推导”中保留证明步骤和反例，历史研究可以在“论点与证据”中对照不同版本的史料，访谈研究可以在“实验与研究记录”中记录材料来源、编码过程和相互矛盾的解释。涉及敏感材料时，只记录合规的查阅线索。
-
-## 初始化
-
-在本仓库根目录运行，使用 Python 3 标准库。目标应是模板库以外的独立课题根目录。初始化复制 `template/` 的内容，在课题根目录生成 `AGENTS.md` 和 `Labmory/`。新会话从 `Labmory/INDEX.md` 查找记忆。
+Run from this repository with Python 3.9+ and the standard library. Choose a project directory outside this repository.
 
 ```bash
-python3 scripts/init_memory.py /path/to/project --name "新课题" --dry-run
-python3 scripts/init_memory.py /path/to/project --name "新课题"
+python3 scripts/init_memory.py /path/to/project --name "My study" --dry-run
+python3 scripts/init_memory.py /path/to/project --name "My study"
 python3 scripts/check_memory.py /path/to/project
 ```
 
-- 默认日期为当天，可传 `--date YYYY-MM-DD`。已有 `AGENTS.md` 始终保留。请把生成的 `AGENTS.labmory.md` 相关规则手动合入，确认后移走该副本。
-- 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.labmory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
-- 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Labmory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Labmory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
-- 全新课题只需填写[目标](template/Labmory/01_project/goals.md)和[当前快照](template/Labmory/07_progress/current_state.md)。没有相应材料的页面留空。
+**For assistants installing Labmory**, use the researcher's requested memory language first. Otherwise match the conversation with `--lang zh` for Chinese or `--lang en` for English and other languages. Responses can still follow the user's language.
 
-## 中途引入 Labmory
+**For direct CLI use**, the default `--lang auto` checks the first nonempty value of `LC_ALL`, `LC_MESSAGES` and `LANG`. Chinese locales select Simplified Chinese (`template/`). Other or missing locales select English (`template-en/`). The script cannot see a chat. Preview the selection with `--dry-run`. Only one language is copied. A language change does not translate existing research.
 
-如果课题已有研究积累，请部署助手在**本次对话中**读取生成的 `AGENTS.md` 和[历史重建指南](template/Labmory/05_history/reconstruction.md)，趁上下文还在时开始补录。初始化脚本只创建文件，不读取对话或分析课题。即使项目刚建仓，也可能已有数月的线下研究。
+The installer creates `AGENTS.md` and `Labmory/` at the project root. Use `--date YYYY-MM-DD` to override today's date.
 
-可直接给助手这段指令：
+- Existing `AGENTS.md` files are preserved. Review and merge the generated `AGENTS.labmory.md`, then remove the draft.
+- Existing memory or a conflicting draft stops initialization by default. **Do not use `--force` to upgrade or translate a project.** It backs up matching files under `.labmory-backup-*` and replaces them with blank templates. Compare against a fresh temporary project instead.
+- If the client does not load project instructions automatically, ask it to read the project's `AGENTS.md` and follow `Labmory/INDEX.md`. Labmory does not change global settings.
+- For a new study, start with [goals](template-en/Labmory/01_project/goals.md) and the [snapshot](template-en/Labmory/07_progress/current_state.md). Leave other pages blank until useful.
 
-> 请为这个已有课题初始化 Labmory。先从本次对话提取课题背景和关键分歧，再按历史重建指南核对已有资料。向我展示一条简短的研究时间线，主动追问最影响判断的缺口，根据我的回答继续查证和补录。最后告诉我已经覆盖了哪些阶段、还缺什么，以及下次从哪里继续。
+## Joining an ongoing project
 
-如果已经初始化，直接要求助手按指南补录即可。不要重新初始化。新会话看不到的旧讨论，可以提供相关节选或说明可查阅的资料位置。
+The installer prepares files. An assistant with access to the project performs reconstruction. Use the current conversation before context is lost. If already initialized, skip installation.
 
-## Git 与科研记录
+> Read the project's AGENTS.md and [reconstruction guide](template-en/Labmory/05_history/reconstruction.md). Extract motivations and disagreements from our visible conversation. Check existing records, show me a short timeline and ask about the most important gaps. Follow up on my answers. Record what is supported, what remains uncertain and where to resume.
 
-**默认将科研记忆保留在本地。** 初始化会创建或补充课题根目录的 `.gitignore`，保留原有内容，并加入以下规则。手动复制模板或已初始化的课题也请补上这两行。
+Provide excerpts or authorized locations for discussions the assistant cannot see.
+
+## Privacy and backups
+
+The installer preserves existing `.gitignore` contents and adds the following rules when needed. Add them yourself for manual installations.
 
 ```gitignore
 /Labmory/
 /.labmory-backup-*/
 ```
 
-建议提交 `.gitignore`，并在确认不含私密信息后按需提交 `AGENTS.md`。忽略规则不影响 Git 已跟踪的文件，也不会清除提交历史。请单独备份科研记录，其他人克隆课题仓库时不会获得本地记忆。
+Review project instructions for sensitive details before committing them. Ignore rules do not untrack files or erase history. Back up private records separately. A clone of the project will lack locally ignored notes.
 
-## 逐步调整协作偏好
+## Everyday collaboration
 
-首次使用无需填写问卷。助手默认跟随你的语言，先给结论和依据。讨论新想法时主动检查假设，设计研究时优先寻找能改变判断的最小验证，解读结果时说明证据和局限。
+[Project instructions](template-en/AGENTS.md) guide the assistant. Read the [index](template-en/Labmory/INDEX.md) and [preferences](template-en/Labmory/06_collaboration/preferences.md) together, then select up to three relevant topics initially. Search long records by ID and follow links to originals as needed.
 
-你可以直接说“以后讨论用中文，论文草稿用英文”，也可以编辑课题中的 [Labmory/06_collaboration/preferences.md](template/Labmory/06_collaboration/preferences.md)。当一种需求反复出现时，助手可顺势问一个具体问题，确认后再记为长期约定。“这次简短一点”只影响当前回复。共享课题只保存团队认可的偏好。偏好页只保留当前设置，变更时覆盖对应项，不追加历史。超过 20 行或 600 字符时检查器会提醒精简，不自动删除。
+There is no background monitor or initial questionnaire. The assistant should update substantive progress and briefly report changes. Request review before writing if preferred. Clarify lasting preferences explicitly or confirm a recurring need when asked. Keep current settings only. Preferences never grant permissions or weaken evidence standards.
 
-助手默认主动记录实质进展。需要先审阅时，可将记忆维护改为“确认后再写入”。这些行为依赖助手遵循指令，没有后台程序监听对话。偏好不改变只读限制、操作权限或证据核验要求。
+For example, record a prediction as HYP-001 before testing. If EXP-003 contradicts it, verify the study, preserve the prediction and append a dated revision. Link any change of direction to DEC-002. Narrow or withdraw CL-001 if affected. Maintain each fact in one place.
 
-## 日常协作
+## Writing a paper
 
-[AGENTS.md](template/AGENTS.md) 规定读写方式，[INDEX.md](template/Labmory/INDEX.md) 只作目录。新会话尽量一次读取索引、课题偏好和已知需要的段落。按需选读 0–3 篇专题。查询某次实验时，直接搜索编号定位记录，无需读取全部实验或设计指南。进入写作或审计时再查原件。不要把全部记忆粘进启动提示。
+Start with the [timeline](template-en/Labmory/05_history/timeline.md), [outline](template-en/Labmory/09_paper/story.md) and [claim table](template-en/Labmory/04_experiments/evidence.md).
 
-举例说明一次假说被推翻后如何记录，以下编号仅作示范。
-
-1. 提出 HYP-001 时写下预测、适用范围和能推翻它的结果。探索性观察如实标明，保留提出者和日期。
-2. EXP-003 的对照出现反例。记录执行条件、原始材料位置及版本，核实实验有效性。追加 HYP-001 修订，原预测保留。
-3. 若因此改变方向，在 DEC-002 中记录选择及被放弃的替代方案，时间线只加一行链接。若论文论点 CL-001 受影响，更新证据表，收窄表述或撤回。
-4. 快照只写当前可继续的工作。每项事实保留一个主记录，只在关联结论、方向或状态改变时同步相关页，用相对链接加编号引用。保留原始材料并定期核查路径、版本和访问权限。
-
-## 开始写论文
-
-先读[时间线](template/Labmory/05_history/timeline.md)、[叙事主线](template/Labmory/09_paper/story.md)、[论点证据表](template/Labmory/04_experiments/evidence.md)。按写作任务回查原件。
-
-| 写作任务 | 优先核查 |
+| Task | Check |
 |---|---|
-| 摘要、引言、相关工作 | 动机、研究缺口、文献原文与最近工作差异 |
-| 方法 | 假说演化、设计取舍、推导成立条件、实际实现 |
-| 实验与图表 | 对照是否可比、筛选规则、负结果、可复现步骤 |
-| 贡献、局限和答辩 | 每个论点的反证、替代解释、最强质疑和证据缺口 |
+| Introduction and related work | Motivation, closest sources and precise gap |
+| Methods | Assumptions, alternatives and actual implementation |
+| Results and figures | Comparable conditions, selection, uncertainty and reproducibility |
+| Contributions and rebuttal | Counterevidence, limitations and missing checks |
 
-投稿前逐条检查核心论点能否回到原始材料，并从改变方向的实验正查它影响了哪些结论。找不到证据就补证、收窄或删除表述。叙事顺序可以调整，发现历史不可改写。
+Before submission trace each central claim back to primary sources. Follow pivotal results forward to the decisions they changed. Preserve discovery order even if the paper tells the story differently.
 
-## 维护与验证
+## Maintenance
 
-超长时经同意再按 [COMPACT.md](template/Labmory/COMPACT.md) 归档。保留原文，由专题页直链归档。索引不随实验次数增长。敏感记录及原始材料遵循所属课题的保密与备份要求。
+[Archive with consent](template-en/Labmory/COMPACT.md). Keep original entries and link archives from topics. The checker accepts a project root or its memory directory. It flags missing index or snapshot, broken relative links, unreachable pages beyond two hops and unexpanded placeholders. Depth, pending merges and size limits trigger warnings. Preferences have a 30-line or 600-character warning threshold. The checker cannot verify web pages, anchors, scientific truth or archival completeness.
 
 ```bash
+python3 scripts/check_memory.py template-en
 python3 scripts/check_memory.py template
 python3 -B -m unittest discover -s tests -v
 ```
-
-检查器接受课题根目录或记忆目录。缺少索引或快照、普通 Markdown 相对链接断开、两跳内不可达、实例残留初始化占位符均返回非零。目录过深、行数或字符量超限、规则合并提示仅告警。检查器不核验网页、锚点、编号指向、科学真实性或归档内容完整性。字符数仅用于预警，不等同于模型 token 数。

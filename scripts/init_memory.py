@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from datetime import date
 from pathlib import Path
 import shutil
@@ -12,7 +13,18 @@ import tempfile
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE_DIR = REPO_ROOT / "template"
+TEMPLATES = {"zh": REPO_ROOT / "template", "en": REPO_ROOT / "template-en"}
+
+
+def resolve_language(lang: str) -> str:
+    if lang != "auto":
+        return lang
+    for key in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        value = os.environ.get(key, "").strip()
+        if value:
+            tag = value.lower().split(".")[0].split("@")[0].replace("-", "_")
+            return "zh" if tag.split("_")[0] == "zh" else "en"
+    return "en"
 
 
 def render_text(text: str, project_name: str, init_date: str) -> str:
@@ -53,6 +65,10 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Preview files to be created without writing to disk.",
     )
+    parser.add_argument(
+        "--lang", choices=("auto", *TEMPLATES), default="auto",
+        help="Template language. Auto selects Chinese for zh locales, English otherwise.",
+    )
     return parser.parse_args()
 
 
@@ -66,8 +82,10 @@ def main() -> int:
     project_name = args.name or target_root.name
     init_date = args.date
 
-    if not TEMPLATE_DIR.is_dir():
-        print(f"[ERROR] Template directory not found: {TEMPLATE_DIR}", file=sys.stderr)
+    lang = resolve_language(args.lang)
+    template_dir = TEMPLATES[lang]
+    if not template_dir.is_dir():
+        print(f"[ERROR] Template directory not found: {template_dir}", file=sys.stderr)
         return 1
 
     target_memory = target_root / "Labmory"
@@ -82,10 +100,10 @@ def main() -> int:
     planned: list[tuple[Path, Path, str]] = []
     agents_merge_note = False
 
-    for src in sorted(TEMPLATE_DIR.rglob("*")):
+    for src in sorted(template_dir.rglob("*")):
         if src.is_dir():
             continue
-        rel = src.relative_to(TEMPLATE_DIR)
+        rel = src.relative_to(template_dir)
         dst = target_root / rel
         note = "create"
 
@@ -126,7 +144,7 @@ def main() -> int:
     rules = [r for r in (b"/Labmory/", b"/.labmory-backup-*/") if r not in active]
 
     if args.dry_run:
-        print(f"[DRY-RUN] Target: {target_root} (project={project_name}, date={init_date})")
+        print(f"[DRY-RUN] Target: {target_root} (project={project_name}, date={init_date}, lang={lang})")
         if rules:
             print(f"  - update {ignore}: {', '.join(r.decode() for r in rules)}")
         for _, dst, note in planned:
@@ -162,7 +180,7 @@ def main() -> int:
         with dst.open("x", encoding="utf-8") as output:
             output.write(rendered)
 
-    print(f"[OK] Initialized Labmory for '{project_name}' at: {target_root}")
+    print(f"[OK] Initialized Labmory ({lang}) for '{project_name}' at: {target_root}")
     print(f"     Wrote {len(planned)} files.")
     if agents_merge_note:
         print(
