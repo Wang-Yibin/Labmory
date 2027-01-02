@@ -67,6 +67,22 @@ There is no background monitor or initial questionnaire. The assistant should up
 
 For example, record a prediction as HYP-001 before testing. If EXP-003 contradicts it, verify the study, preserve the prediction and append a dated revision. Link any change of direction to DEC-002. Narrow or withdraw CL-001 if affected. Maintain each fact in one place.
 
+## Query on demand
+
+Initialization installs the [query script](scripts/query_memory.py). Existing projects can copy it into `Labmory/` without reinitializing. Ask your assistant as usual. It reads local Markdown without a database or background service. Read the originals directly if Python is unavailable or notes use other formats.
+
+```bash
+python3 Labmory/query_memory.py tree
+python3 Labmory/query_memory.py get G01
+python3 Labmory/query_memory.py get EXP-026
+python3 Labmory/query_memory.py search "gradient" "depth" --scope experiments
+python3 Labmory/query_memory.py group G01 --limit 10 --offset 0 --format csv
+python3 Labmory/query_memory.py links CL-001
+python3 Labmory/query_memory.py links EXP-026 --reverse
+```
+
+Get group summaries or find IDs in heading sections, rows and mentions. Search terms must occur on one line. `--scope` matches part of a relative path. Follow pagination hints (10 items by default, 30 for tree, CSV metadata on stderr). Group reads ordinary pipe tables on one page only. Use `group experiments` for ungrouped work. Mentions do not imply support. For [shared paths](template/en/Labmory/04_experiments/experiments.md), put the root link and backtick pattern on one line with exact column names in braces. Paths are hints only. The tool does not read evidence files. Check originals before assuming a record is absent.
+
 ## Writing a paper
 
 Start with the [timeline](template/en/Labmory/05_history/timeline.md), [outline](template/en/Labmory/09_paper/story.md) and [claim table](template/en/Labmory/04_experiments/evidence.md).

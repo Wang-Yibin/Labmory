@@ -88,10 +88,14 @@ def main() -> int:
     planned: list[tuple[Path, Path, str]] = []
     agents_merge_note = False
 
-    for src in sorted(template_dir.rglob("*")):
+    query = REPO_ROOT / "scripts/query_memory.py"
+    if not query.is_file():
+        print(f"[ERROR] Missing query script: {query}", file=sys.stderr)
+        return 1
+    for src in [*sorted(template_dir.rglob("*")), query]:
         if src.is_dir():
             continue
-        rel = src.relative_to(template_dir)
+        rel = Path("Labmory/query_memory.py") if src == query else src.relative_to(template_dir)
         dst = target_root / rel
         note = "create"
 
@@ -161,7 +165,7 @@ def main() -> int:
     for src, dst, _ in planned:
         dst.parent.mkdir(parents=True, exist_ok=True)
         content = src.read_text(encoding="utf-8")
-        rendered = render_text(content, project_name=project_name, init_date=init_date)
+        rendered = content if src == query else render_text(content, project_name=project_name, init_date=init_date)
         # Replace the directory entry without mutating hard-linked originals.
         if dst in conflicts:
             dst.unlink()

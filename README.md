@@ -90,6 +90,22 @@ Labmory 面向实验、理论、计算、定性及混合方法研究。各专题
 3. 若因此改变方向，在 DEC-002 中记录选择及被放弃的替代方案，时间线只加一行链接。若论文论点 CL-001 受影响，更新证据表，收窄表述或撤回。
 4. 快照只写当前可继续的工作。每项事实保留一个主记录，只在关联结论、方向或状态改变时同步相关页，用相对链接加编号引用。保留原始材料并定期核查路径、版本和访问权限。
 
+## 按需查询
+
+初始化会把 [查询脚本](scripts/query_memory.py) 一并放进课题。已有课题可单独复制该文件到 `Labmory/`，无需重新初始化。直接向助手提问即可。脚本只读本地 Markdown，无数据库、无后台服务。没有 Python 或记录格式特殊时，仍可直接读原文。
+
+```bash
+python3 Labmory/query_memory.py tree
+python3 Labmory/query_memory.py get G01
+python3 Labmory/query_memory.py get EXP-026
+python3 Labmory/query_memory.py search "梯度" "跨层" --scope experiments
+python3 Labmory/query_memory.py group G01 --limit 10 --offset 0 --format csv
+python3 Labmory/query_memory.py links CL-001
+python3 Labmory/query_memory.py links EXP-026 --reverse
+```
+
+按组查摘要，按编号查标题段、表格行及提及位置。关键词须在同一行，`--scope` 匹配相对路径。默认每页 10 项（目录 30），依提示继续，CSV 分页信息写入标准错误。`group` 读取普通竖线表格，不递归汇总子组；未分组用 `group experiments`。引用只表示文字关联，不代表支持。按[公共路径规则](template/zh/Labmory/04_experiments/experiments.md)在同一行写根链接和反引号路径，花括号内须与列名一致。展开仅为线索，不读取原件。查不到时核对原文，不能据此断言没有记录。
+
 ## 开始写论文
 
 先读[时间线](template/zh/Labmory/05_history/timeline.md)、[叙事主线](template/zh/Labmory/09_paper/story.md)、[论点证据表](template/zh/Labmory/04_experiments/evidence.md)。按写作任务回查原件。
@@ -130,7 +146,7 @@ python3 -B -m unittest discover -s tests -v
 
 手动运行脚本时，用 `--lang zh` 选择简体中文，`--lang en` 选择英文。脚本无法读取对话，省略参数时默认英文，不读取系统区域设置。
 
-在本仓库根目录运行，使用 Python 3.9+ 标准库。目标应是模板库以外的独立课题根目录。初始化仅复制选定语言的模板，在课题根目录生成 `AGENTS.md` 和 `Labmory/`。新会话从 `Labmory/INDEX.md` 查找记忆。
+在本仓库根目录运行，使用 Python 3.9+ 标准库。目标应是模板库以外的独立课题根目录。初始化复制选定语言的模板和只读查询脚本，在课题根目录生成 `AGENTS.md` 和 `Labmory/`。新会话从 `Labmory/INDEX.md` 查找记忆。
 
 ```bash
 python3 scripts/init_memory.py /path/to/project --name "新课题" --lang zh --dry-run
