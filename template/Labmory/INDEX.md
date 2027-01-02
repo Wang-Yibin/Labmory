@@ -14,6 +14,7 @@
 | 写方法、核查证明和实现 | [方法与推导 TH](03_insights/theory.md) |
 | 从论点反推实验、查指标或原件 | [实验 EXP](04_experiments/experiments.md) |
 | 能得出什么结论、还缺什么 | [发现 FIND](03_insights/findings.md) · [论点证据表 CL](04_experiments/evidence.md) |
+| 中途接入、补录早期研究或续查缺口 | [历史重建指南](05_history/reconstruction.md) |
 | 回忆整个研究如何演变 | [里程碑时间线](05_history/timeline.md) |
 | 规划摘要与全文 | [叙事主线](09_paper/story.md) · [贡献](09_paper/contributions.md) |
 | 制图、制表与复现 | [图表](09_paper/figures_tables.md) |

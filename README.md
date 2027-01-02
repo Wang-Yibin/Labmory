@@ -20,7 +20,17 @@ python3 scripts/check_memory.py /path/to/project
 - 默认日期为当天，可传 `--date YYYY-MM-DD`。已有 `AGENTS.md` 始终保留。请把生成的 `AGENTS.labmory.md` 相关规则手动合入，确认后移走该副本。
 - 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.labmory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
 - 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Labmory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Labmory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
-- 首次只需填写[目标](template/Labmory/01_project/goals.md)和[当前快照](template/Labmory/07_progress/current_state.md)。没有相应材料的页面留空。
+- 全新课题只需填写[目标](template/Labmory/01_project/goals.md)和[当前快照](template/Labmory/07_progress/current_state.md)。没有相应材料的页面留空。
+
+## 中途引入 Labmory
+
+如果课题已有研究积累，请部署助手在**本次对话中**读取生成的 `AGENTS.md` 和[历史重建指南](template/Labmory/05_history/reconstruction.md)，趁上下文还在时开始补录。初始化脚本只创建文件，不读取对话或分析课题。即使项目刚建仓，也可能已有数月的线下研究。
+
+可直接给助手这段指令：
+
+> 请为这个已有课题初始化 Labmory。先从本次对话提取课题背景和关键分歧，再按历史重建指南核对已有资料。向我展示一条简短的研究时间线，主动追问最影响判断的缺口，根据我的回答继续查证和补录。最后告诉我已经覆盖了哪些阶段、还缺什么，以及下次从哪里继续。
+
+如果已经初始化，直接要求助手按指南补录即可。不要重新初始化。新会话看不到的旧讨论，可以提供相关节选或说明可查阅的资料位置。
 
 ## Git 与科研记录
 
