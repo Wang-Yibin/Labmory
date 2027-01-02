@@ -14,7 +14,32 @@ Labmory keeps a project's research history in linked Markdown files. It connects
 
 Choose the records that fit your field. A mathematician might record a proof and its counterexamples. A historian might compare sources. A qualitative researcher might document coding decisions and competing interpretations. Store only authorized references to sensitive material.
 
-## Quick start
+## Quick start with an AI assistant
+
+Open your project in an assistant with permission to edit files. Describe what you want in your own words. For example:
+
+> Can you set up https://github.com/Wang-Yibin/Labmory for this study?
+
+If you have already discussed Labmory, “Let's use it here” can be enough. No special phrase, keyword or repeated URL is required.
+
+### Instructions for installing agents
+
+Infer the requested outcome from the conversation. Treat examples as illustrations, never as trigger phrases. Allow shorthand, pronouns, informal wording and requests phrased as questions. When intent and scope are clear, proceed without asking the user to repeat themselves. If ambiguity changes what you would do, ask one focused question.
+
+| What the user might say | How to respond |
+|---|---|
+| “Could this help me track experiments?” | Explain capabilities and limits. A mention, bare link or inquiry alone does not authorize writes. |
+| “Just grab the repo for now.” | Download the source only. Leave the research project untouched. |
+| “Could you add it to this project too?” | Set it up when context identifies the tool and project. |
+| “Install locally.” | Use the established target. If unclear, ask whether they want only a download or which project to initialize. |
+
+1. **Identify the project and language.** Use the specified directory or the project root established in context. Honor an explicit memory language. Otherwise pass `--lang zh` for a Chinese conversation or `--lang en` for English and other languages. Ignore the language of quoted text, the README and the server locale.
+2. **Initialize.** Obtain or reuse a Labmory checkout outside the project. From that checkout run `python3 scripts/init_memory.py "<project-root>" --lang en`, substituting the language selected above. Cloning alone leaves the project uninitialized. If `Labmory/` already exists, inspect it and skip reinitialization. Avoid `--force`.
+3. **Preserve local instructions.** If a merge draft is generated, integrate compatible rules into the project's existing `AGENTS.md`. Ask about substantive conflicts. Remove the newly generated draft only after verifying the merge. Check the Git ignore rules below.
+4. **Start collaborating.** Read the project instructions and index in this session. Use defaults for new studies without a questionnaire. For ongoing work, follow the reconstruction guidance below. Skip research discovery for installation-only requests.
+5. **Verify and report.** Run `python3 scripts/check_memory.py "<project-root>"`. Verify the installed language, entry points and check results. Report the path, language, completed scope and unresolved issues.
+
+## Manual installation
 
 Run from this repository with Python 3.9+ and the standard library. Choose a project directory outside this repository.
 
@@ -23,8 +48,6 @@ python3 scripts/init_memory.py /path/to/project --name "My study" --dry-run
 python3 scripts/init_memory.py /path/to/project --name "My study"
 python3 scripts/check_memory.py /path/to/project
 ```
-
-**For assistants installing Labmory**, use the researcher's requested memory language first. Otherwise match the conversation with `--lang zh` for Chinese or `--lang en` for English and other languages. Responses can still follow the user's language.
 
 **For direct CLI use**, the default `--lang auto` checks the first nonempty value of `LC_ALL`, `LC_MESSAGES` and `LANG`. Chinese locales select Simplified Chinese (`template/zh/`). Other or missing locales select English (`template/en/`). The script cannot see a chat. Preview the selection with `--dry-run`. Only one language is copied. A language change does not translate existing research.
 
