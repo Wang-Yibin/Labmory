@@ -176,7 +176,7 @@ def main():
             sub.add_argument("--reverse", action="store_true")
         if name == "group":
             sub.add_argument("--format", choices=["text", "csv"], default="text")
-        sub.add_argument("--limit", type=int, default=30 if name == "tree" else 10)
+        sub.add_argument("--limit", type=int, default=30 if name in ("tree", "group") else 10)
         sub.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
     if args.limit < 1 or args.offset < 0:
@@ -187,7 +187,8 @@ def main():
     if args.action == "tree":
         results = list(tree())
     elif args.action == "group":
-        path = group_path(args.terms[0])
+        key = args.terms[0].upper()
+        path = group_path("experiments" if key == "EXPERIMENTS" else key)
         if not path:
             parser.error("Unknown group. Check tree or search the original Markdown.")
         results = list(rows(read(path)))
@@ -195,7 +196,10 @@ def main():
             parser.error("Mixed table schemas. Use --format text or read Markdown.")
     else:
         if args.action != "search" and not ID.fullmatch(args.terms[0].upper()):
-            parser.error("Expected ID such as EXP-001. Use search for free text.")
+            if args.action != "get" or not args.terms[0].strip():
+                parser.error("Expected ID such as EXP-001. Use search for free text.")
+            print("[fallback: non-ID -> search]")
+            args.action = "search"
         results = list(records(args))
     start = args.offset
     page = results[start:start+args.limit]

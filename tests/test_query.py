@@ -61,6 +61,26 @@ class QueryTests(unittest.TestCase):
         self.query("group", "../other", code=2)
         self.query("tree", "--limit", "0", code=2)
 
+    def test_get_fallback_only_for_non_ids(self):
+        args = ("Old test", "--scope", "archive", "--limit", "1")
+        fallback = self.query("get", *args).stdout
+        self.assertEqual(fallback, "[fallback: non-ID -> search]\n" + self.query("search", *args).stdout)
+        self.assertIn("archive_a.md", fallback)
+        self.assertTrue(self.query("get", "EXP-999").stdout.startswith("0-0/0"))
+        self.query("get", "  ", code=2)
+        self.query("links", "Old test", code=2)
+
+    def test_group_case_and_default_page(self):
+        with (self.d / "G02.md").open("a") as f:
+            for i in range(29):
+                f.write(f"| EXP-{100+i} | r{i} | pending |\n")
+        first = self.query("group", "g02").stdout
+        self.assertEqual(first, self.query("group", "G02", "--limit", "30").stdout)
+        self.assertIn("1-30/31 remaining=1 next: --offset 30", first)
+        self.assertIn("EXP-128", self.query("group", "g02", "--offset", "30").stdout)
+        self.assertEqual(self.query("group", "experiments").stdout,
+                         self.query("group", "EXPERIMENTS").stdout)
+
     def test_record_and_archive(self):
         out = self.query("get", "EXP-001").stdout
         self.assertIn("runs/r1/result.json", out)

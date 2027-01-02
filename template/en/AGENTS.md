@@ -18,7 +18,7 @@ Follow field standards. Use experiments, proofs, sources or interviews as approp
 - Follow preferences. Capture ideas, disagreements, derivations and failures a new assistant might miss in two weeks. Record each fact once with ID, date, source, attribution, conditions, version and relative links. Keep summaries, counterexamples and reasons for revisions.
 - Distinguish forecasts, results, interpretations, proposals and decisions. Check controls, comparability, scope and uncertainty. Separate invalid runs from negative results. Never rank incomparable results, invent evidence, treat unchecked sources or claims as facts, backdate predictions or rewrite discovery order.
 - The lead assistant normally writes shared records. Recheck files before editing and reconcile concurrent changes.
-- Prefer the queries in `python3 Labmory/query_memory.py --help` for summaries or IDs. Avoid bulk reads. Fall back to Markdown if unavailable or insufficient. For latest results, rankings, key decisions or paper figures, verify and sync relevant groups only. State coverage. Filter long logs locally.
+- Prefer `python3 Labmory/query_memory.py` with `tree`, `get ID`, `search TERM`, `group GROUP` or `links ID`. Avoid bulk reads. Fall back to Markdown if unavailable or insufficient. For latest results, rankings, key decisions or paper figures, verify and sync relevant groups only. State coverage. Filter long logs locally.
 - Update claims, timeline or snapshot only when affected. Check links and handoffs. Warn above lines/chars for AGENTS 50/3500, INDEX 60/2500, snapshot 30/2000, preferences 30/1000, experiment index and groups 300/30000, others 120/8000. [Archive](Labmory/COMPACT.md) only with consent.
 
 ## Boundaries
