@@ -84,6 +84,8 @@ python3 Labmory/query_memory.py links EXP-026 --reverse
 
 `get experiments` returns the overview before the first table. Find IDs in heading sections, rows and mentions. Write each ID in full, e.g. `CL-001, CL-002`. Bare numbers cannot be traced back. Read Markdown directly for full topics. Group IDs are case-insensitive. For non-ID text, `get` announces a fallback to search. Unmatched valid IDs stay empty. Pass separate search terms to match them on one line. `--scope` matches part of a relative path. Follow pagination hints (10 items by default, 30 for `tree` and `group`, CSV metadata on stderr). Group reads ordinary pipe tables on one page only. Use `group experiments` for ungrouped work. Mentions do not imply support. For [shared paths](template/en/Labmory/04_experiments/experiments.md), put the root link and backtick pattern on one line with exact column names in braces. Paths are hints only. The tool does not read evidence files. Check originals before assuming a record is absent.
 
+`group` exports the current page only. For all-time rankings, CSV summaries or paper statistics, follow the group inventory to child groups and archives. Combine by EXP and run ID, reconcile counts and retries, and report gaps before claiming full coverage.
+
 Structured queries skip fenced blocks and HTML comments. ID and link matching also skips inline code. Plain `search` still scans the original text. Bold and linked IDs work. Keep real citations outside code examples.
 
 - Give each table its own evidence rule under the same heading, after any preceding table. Ambiguous rules produce a warning instead of guessed paths.
@@ -107,6 +109,8 @@ Before submission trace each central claim back to primary sources. Follow pivot
 [Archive with consent](template/en/Labmory/COMPACT.md). Keep original entries and link archives from topics. The checker accepts a project root or its memory directory. It flags missing index or snapshot, broken relative links, ordinary notes beyond two hops and unexpanded placeholders. Depth, pending merges and size limits trigger warnings. The language marker in Labmory/INDEX.md sets character warnings for AGENTS.md and preferences.md. English uses 3,500 and 1,000 characters respectively, Chinese 2,500 and 600. Both use 50 and 30 lines. The checker cannot verify web pages, anchors, scientific truth or archival completeness.
 
 Experiment indexes and group pages warn above 300 lines or 30,000 characters. The checker allows deeper group trees and directly linked group archives. It flags mismatched child links, missing or multiple parents and cycles. Verify grouping, freshness and comparability against the sources.
+
+The checker uses the query parser for the experiment index, groups and experiment archives. Mismatched pipe-table row widths fail. Ambiguous rules, missing fields, missing query helpers and uncertain default privacy rules trigger warnings. Run `python3 scripts/check_memory.py <project> --check-evidence` to also check derived paths for existence. Offline or missing targets trigger warnings only. Default checks still validate explicit relative links without crawling run directories. They cannot certify that Git has never tracked private notes.
 
 ```bash
 python3 scripts/check_memory.py template/en

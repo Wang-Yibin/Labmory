@@ -9,9 +9,11 @@ from pathlib import Path
 import sys
 
 if __package__:
-    from .query_memory import GROUP as GROUP_ID, body, local_links
+    from .init_memory import missing_ignore_rules
+    from .query_memory import GROUP as GROUP_ID, body, local_links, rows, evidence_rules, evidence_path
 else:
-    from query_memory import GROUP as GROUP_ID, body, local_links
+    from init_memory import missing_ignore_rules
+    from query_memory import GROUP as GROUP_ID, body, local_links, rows, evidence_rules, evidence_path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = (ROOT / "template" / "zh", ROOT / "template" / "en")
@@ -42,7 +44,27 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="Project root or Labmory directory (defaults to current directory).",
     )
+    parser.add_argument("--check-evidence", action="store_true",
+                        help="Also warn if derived evidence paths are unavailable. No file contents read.")
     return parser.parse_args()
+
+
+def check_tables(md, text, deep, errors, warnings):
+    lines = list(body(text.splitlines()))
+    bad = []
+    previous = None
+    for i, header, cells in rows(lines, bad):
+        try:
+            if header is not previous:  # rows shares one header object per table
+                rules = evidence_rules(md, lines, i)
+                previous = header
+            target = evidence_path(md, rules, header, cells)
+            if deep and target and not target.exists():
+                warnings.append(f"{md.name}:{i+1}: Evidence unavailable: {target}")
+        except (ValueError, OSError, RuntimeError) as exc:
+            warnings.append(f"{md.name}:{i+1}: {exc}")
+    if bad:
+        errors.append(f"Incomplete table in {md.name}. Unparsed row lines: {bad}")
 
 
 def main() -> int:
@@ -69,6 +91,17 @@ def main() -> int:
     ledger = exp_dir / "experiments.md"
     groups = {p for p in all_md if p.parent == exp_dir and GROUP_ID.fullmatch(p.stem)}
     parents: dict[Path, Path] = {}
+
+    if mem_root.parent not in TEMPLATES:
+        query = mem_root / "query_memory.py"
+        if query.is_symlink() or not query.is_file():
+            warnings.append("Missing or symlinked query_memory.py. Check the installed copy.")
+        ignore = mem_root.parent / ".gitignore"
+        content = ignore.read_bytes() if ignore.is_file() and not ignore.is_symlink() else b""
+        missing = missing_ignore_rules(content)
+        if missing:
+            warnings.append("Verify privacy. Default .gitignore rules missing or possibly overridden: "
+                            + ", ".join(rule.decode() for rule in missing))
 
     agents = mem_root.parent / "AGENTS.md"
     folder = mem_root.name
@@ -101,6 +134,9 @@ def main() -> int:
             lines, chars = (300, 30000) if md == ledger or md in groups else limits.get(md, (120, 8000))
             if len(text.splitlines()) > lines or len(text) > chars:
                 warnings.append(f"{rel} exceeds {lines} lines or {chars} characters.")
+
+        if md == ledger or md in groups or (md.parent == exp_dir and md.match("archive_*.md")):
+            check_tables(md, text, args.check_evidence, errors, warnings)
 
         resolved_targets: list[Path] = []
         for label, raw_link, resolved in extract_local_links(md, text):

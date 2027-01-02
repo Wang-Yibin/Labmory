@@ -10,6 +10,8 @@ Recover how the research evolved and where to verify it. Follow the project's pr
 
 ## 2. Check sources in both directions
 
+Before reconstruction, use `python3 Labmory/query_memory.py tree` as needed, then `get experiments`, `get G01` or `search keyword` to avoid duplicating entries. Confirm groups, protocols, run IDs and source path rules. After recording, sample `get EXP-098` and `links EXP-098 --reverse` with real IDs and verify against originals. If unavailable or empty, inspect the Markdown directly and flag gaps.
+
 Use only authorized project material. Scan headings, version summaries and study lists first. Search by key date, alias, version or run ID. Cover phases before details. Avoid switching branches, restoring deleted files, running studies or reading unrelated personal material.
 
 | Source | What to look for |

@@ -40,6 +40,52 @@ class QueryTests(unittest.TestCase):
         self.assertEqual(p.returncode, code, p.stderr)
         return p
 
+    def check(self, *args, code=0):
+        p = subprocess.run([sys.executable, "-B", ROOT / "scripts/check_memory.py",
+                            self.project, *args], capture_output=True, text=True)
+        self.assertEqual(p.returncode, code, p.stdout + p.stderr)
+        return p.stdout
+
+    def test_partial_archive_preserves_evidence_and_limits_csv(self):
+        for run in ("r1", "r2"):
+            folder = self.project / "runs" / run
+            folder.mkdir(parents=True)
+            (folder / "result.json").write_text("{}")
+        group = self.d / "G02.md"
+        archive = self.d / "archive_B.md"
+        before = self.query("get", "EXP-001").stdout
+        source = "Derived (verify): " + str((self.project / "runs/r1/result.json").resolve())
+        self.assertIn(source, before)
+        title, rule, header, divider, first, last = group.read_text().splitlines()
+        group.write_text("\n".join([title, "- [Past runs](archive_B.md)", rule, header, divider, last]))
+        archive.write_text("\n".join([title, rule, header, divider, first]))
+        self.assertNotIn("[WARN]", self.check("--check-evidence"))
+        after = self.query("get", "EXP-001").stdout
+        self.assertIn("archive_B.md:5", after)
+        self.assertIn(source, after)
+        self.assertIn("evidence.md", self.query("links", "EXP-001", "--reverse").stdout)
+        result = self.query("group", "G02", "--format", "csv")
+        self.assertIn("Current page only", result.stderr)
+        self.assertEqual(list(csv.reader(result.stdout.splitlines())), [["ID", "run", "Result"],
+                                                                       ["EXP-0010", "r2", "other"]])
+        archive.write_text("\n".join([title, header, divider, first]))
+        self.assertNotIn(source, self.query("get", "EXP-001").stdout)
+        self.assertIn(source.replace("/r1/", "/r2/"), self.query("get", "EXP-0010").stdout)
+
+    def test_checker_uses_query_rules(self):
+        (self.project / "runs").mkdir()
+        self.assertNotIn("Evidence unavailable", self.check())
+        self.assertIn("r1/result.json", self.check("--check-evidence"))
+        group = self.d / "G02.md"
+        group.write_text(group.read_text().replace("{run}", "{missing}"))
+        self.assertIn("G02.md:5: Ambiguous", self.check())
+        for filename in ("experiments.md", "G02.md", "archive_a.md"):
+            page = self.d / filename
+            content = page.read_text()
+            page.write_text(content + "\n| ID | value |\n|---|---|\n| EXP-015 |\n")
+            self.assertIn("Incomplete table in " + filename, self.check(code=1))
+            page.write_text(content)
+
     def test_deploy_and_protect(self):
         self.assertEqual(self.q.read_bytes(), (ROOT / "scripts/query_memory.py").read_bytes())
         self.init("--force", "--lang", "en")

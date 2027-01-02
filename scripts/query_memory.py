@@ -97,7 +97,7 @@ def rows(lines, errors=None):
             errors.append(i+1)
 
 
-def evidence(path, lines, i, header, cells):
+def evidence_rules(path, lines, i):
     # Only declarations between the preceding heading/table and this table apply.
     while i and lines[i-1].lstrip().startswith("|"):
         i -= 1
@@ -108,19 +108,30 @@ def evidence(path, lines, i, header, cells):
         for root, pattern in PATTERN.findall(line):
             if any(url == root for _, url, _ in local_links(path, line)):
                 patterns.add((root, pattern))
+    return patterns
+
+
+def evidence_path(path, patterns, header, cells):
     if not patterns:
-        return
+        return None
     root, pattern = next(iter(patterns))
     keys = re.findall(r"\{([^{}]+)\}", pattern)
     fields = dict(zip(header, cells))
     if len(patterns) != 1 or any(header.count(k) != 1 or not fields.get(k) for k in keys):
-        yield "Ambiguous evidence rule or missing field. Check the original table."
-        return
+        raise ValueError("Ambiguous evidence rule or missing field. Check the original table.")
     suffix = re.sub(r"\{([^{}]+)\}", lambda m: fields[m[1]], pattern)
-    if not Path(suffix).is_absolute() and ".." not in Path(suffix).parts:
-        yield "Derived (verify): " + str((path.parent / root / suffix).resolve())
-    else:
-        yield "Invalid evidence path. Check the original table."
+    if Path(suffix).is_absolute() or ".." in Path(suffix).parts:
+        raise ValueError("Invalid evidence path. Check the original table.")
+    return (path.parent / root / suffix).resolve()
+
+
+def evidence(path, lines, i, header, cells):
+    try:
+        target = evidence_path(path, evidence_rules(path, lines, i), header, cells)
+        if target:
+            yield f"Derived (verify): {target}"
+    except (ValueError, OSError, RuntimeError) as exc:
+        yield str(exc)
 
 
 def location(path, i):
@@ -273,7 +284,12 @@ def main():
         if not path:
             parser.error(f"Missing or unavailable group: {args.terms[0]}. Check tree or source Markdown.")
         errors = []
-        results = list(rows(list(body(read(path))), errors))
+        lines = list(body(read(path)))
+        if any(dst.parent == path.parent and (dst.match("archive_*.md") or GROUP.fullmatch(label))
+               for line in lines for label, _, dst in local_links(path, line)):
+            print("Current page only. Check linked archives and child groups for full history.",
+                  file=sys.stderr)
+        results = list(rows(lines, errors))
         if errors:
             message = (f"Incomplete table: parsed={len(results)}, failed={len(errors)}. "
                        f"Unparsed row lines: {errors}")

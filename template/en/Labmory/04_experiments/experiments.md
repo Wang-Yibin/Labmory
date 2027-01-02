@@ -34,6 +34,7 @@ For repeated paths link the common root once and state the pattern, e.g. `[Sourc
 - If a summary conflicts with a run, match versions, run IDs and attempts first. Check execution in that attempt’s records, acceptance in the final review and live activity against current evidence. Preserve conflicting sources and flag unresolved status.
 
 - Use recorded results for ordinary recall. For current results, compare the group manifest or sources with previous coverage. Check additions, pending runs, retries, failures and replacements under existing names. Verify IDs and versions or digests beyond timestamps. If coverage is uncertain, give the last verified scope and gaps without claiming currency. In read-only mode report differences only.
+- `group` exports the current page only. For all-time rankings, CSV summaries or paper statistics, follow the group inventory to child groups and archives. Combine by EXP and run ID, reconcile counts and retries, and report gaps before claiming full coverage.
 - Record stable paths and table names, line ranges or search terms. Filter and aggregate locally. For repeated comparisons reuse existing tables or optionally derive a CSV keyed by EXP and run ID with group, protocol, budget, metrics, units, validity and source. Rank only valid comparable results. Explain exclusions and resolve conflicts against originals.
 
 ## Details

@@ -26,6 +26,17 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stdout)
         return result.stdout
 
+    def test_upgrade_and_privacy_warnings(self):
+        self.assertIn("reconstruction.md", self.cli("init", self.project))
+        self.assertIn("merge changes manually", self.cli("init", self.project, code=1))
+        (self.mem / "query_memory.py").unlink()
+        ignore = self.project / ".gitignore"
+        ignore.write_text("/Labmory/\n!/Labmory/\n")
+        report = self.cli("check", self.project)
+        for key in ("query_memory.py", "/Labmory/", "/.labmory-backup-*/"):
+            self.assertIn(key, report)
+        self.assertEqual(ignore.read_text(), "/Labmory/\n!/Labmory/\n")
+
     def test_nested_experiments_and_archive(self):
         for lang in ("zh", "en"):
             project = self.project / lang

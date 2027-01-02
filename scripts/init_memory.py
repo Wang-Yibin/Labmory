@@ -23,6 +23,17 @@ def render_text(text: str, project_name: str, init_date: str) -> str:
     )
 
 
+def missing_ignore_rules(original: bytes) -> list[bytes]:
+    # Later negations can override earlier ignore rules.
+    active = set()
+    for line in original.splitlines():
+        if line.startswith(b"!"):
+            active.clear()
+        else:
+            active.add(line)
+    return [r for r in (b"/Labmory/", b"/.labmory-backup-*/") if r not in active]
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Copy the Labmory template into a target project directory."
@@ -47,7 +58,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Back up and replace matching memory files. Preserve existing AGENTS.md.",
+        help="Destructive reset of matching files after backup. Not for upgrades. Keep AGENTS.md.",
     )
     parser.add_argument(
         "--dry-run",
@@ -85,7 +96,7 @@ def main() -> int:
     if target_memory.exists() and not args.force:
         print(
             f"[ERROR] Target already has Labmory/: {target_memory}\n"
-            "Use --force to overwrite, or pick a different target directory.",
+            "For upgrades, initialize a separate temporary project and merge changes manually. Do not reset existing research records.",
             file=sys.stderr,
         )
         return 1
@@ -131,14 +142,7 @@ def main() -> int:
         print(f"[ERROR] Unsafe destination: {ignore}", file=sys.stderr)
         return 1
     original = ignore.read_bytes() if ignore.exists() else b""
-    # Later negations can override earlier ignore rules.
-    active = set()
-    for line in original.splitlines():
-        if line.startswith(b"!"):
-            active.clear()
-        else:
-            active.add(line)
-    rules = [r for r in (b"/Labmory/", b"/.labmory-backup-*/") if r not in active]
+    rules = missing_ignore_rules(original)
 
     if args.dry_run:
         print(f"[DRY-RUN] Target: {target_root} (project={project_name}, date={init_date}, lang={lang})")
@@ -184,6 +188,7 @@ def main() -> int:
             "[NOTICE] Existing AGENTS.md was NOT overwritten. "
             "Review and merge AGENTS.labmory.md into AGENTS.md."
         )
+    print("[NEXT] For ongoing research, consult Labmory/05_history/reconstruction.md before rebuilding history. Installation alone does not reconstruct records.")
     command = shlex.join(["python3", str(REPO_ROOT / "scripts/check_memory.py"), str(target_root)])
     print(f"[NEXT] Run check: {command}")
     return 0
