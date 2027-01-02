@@ -108,7 +108,7 @@ def main() -> int:
     limits = {
         index_path: (60, 2500),
         current_state_path: (30, 2000),
-        mem_root / "06_collaboration" / "preferences.md": (15, 400),
+        mem_root / "06_collaboration" / "preferences.md": (20, 600),
         agents: (50, 2500),
     }
     for md in all_md + ([agents] if agents.is_file() else []):

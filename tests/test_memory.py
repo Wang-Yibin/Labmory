@@ -38,8 +38,8 @@ class MemoryTests(unittest.TestCase):
     def test_preference_limits_warn_without_changing_user_content(self):
         self.cli("init", self.project)
         prefs = self.mem / "06_collaboration/preferences.md"
-        for body, warn in [("短行\n" * 15, False), ("短行\n" * 16, True),
-                           ("字" * 400, False), ("字" * 401, True)]:
+        for body, warn in [("短行\n" * 20, False), ("短行\n" * 21, True),
+                           ("字" * 600, False), ("字" * 601, True)]:
             prefs.write_text(body)
             report = self.cli("check", self.project)
             self.assertEqual("preferences.md exceeds" in report, warn)
