@@ -2,7 +2,7 @@
 
 Keep the original wording. Date revisions and never backdate a prediction.
 
-## HYP-001 · Working title
+## HYP-XXX · Working title
 
 - Date, author, question and original hypothesis
 - [Observation](observations.md), [theory](theory.md) and alternatives

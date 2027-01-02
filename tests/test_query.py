@@ -116,10 +116,18 @@ class QueryTests(unittest.TestCase):
     def test_blank_cells_and_unparsed_rows(self):
         with (self.d / "G02.md").open("a") as f:
             f.write("|EXP-002|r3||\n|EXP-003|wrong|\n")
+        r = self.query("group", "G02", "--format", "csv", code=2)
+        self.assertIn("parsed=3, failed=1", r.stderr)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("Unparsed row", self.query("group", "G02").stderr)
+        p = self.d / "G02.md"
+        bad = p.read_text()
+        p.write_text(bad.replace("|EXP-003|wrong|", ""))
         r = self.query("group", "G02", "--format", "csv")
-        self.assertIn("Unparsed row", r.stderr)
         self.assertEqual(list(csv.reader(r.stdout.splitlines()))[-1], ["EXP-002", "r3", ""])
+        p.write_text(bad)
         self.assertIn("wrong", self.query("get", "EXP-003").stdout)
+        p.write_text(bad.replace("|EXP-003|wrong|", ""))
         with (self.d / "G02.md").open("a") as f:
             f.write("\n| A | B |\n|---|---|\n| C | D |\n")
         self.query("group", "G02", "--format", "csv", code=2)
@@ -143,3 +151,78 @@ class QueryTests(unittest.TestCase):
         self.assertIn("0-0/0", self.query("search", "absentXYZ").stdout)
         self.assertIn("next:", self.query("get", "EXP-001", "--limit", "1").stdout)
         self.assertEqual(snapshot, {p: p.read_bytes() for p in self.mem.rglob("*") if p.is_file()})
+
+    def test_fresh_templates_ignore_teaching_examples(self):
+        for lang in ("zh", "en"):
+            self.init("--force", "--lang", lang)
+            for key in ("G07", "HYP-001", "DEC-001", "EXP-012"):
+                self.assertIn("0-0/0", self.query("get", key).stdout)
+            self.assertIn("0-0/0", self.query("links", "G07", "--reverse").stdout)
+
+    def test_tree_and_checker_share_paths(self):
+        root = self.d / "experiments.md"
+        root.write_text("# Root\n`[G02](G02.md)`\n[G01](./G01.md#phase)\n")
+        (self.d / "G01.md").write_text("# A\n[G02](./G02.md)\n[Archive](archive_a.md)\n")
+        (self.d / "G02.md").write_text("# B\n<!-- [G99](missing.md) -->\n")
+        out = self.query("tree").stdout
+        self.assertIn("    G01 A\n      G02 B", out)
+        subprocess.run([sys.executable, "-B", ROOT / "scripts/check_memory.py", self.project],
+                       check=True, stdout=subprocess.PIPE)
+
+    def test_fenced_examples_and_navigation(self):
+        p = self.d / "experiments.md"
+        p.write_text("# study\n| Child link | Scope |\n|---|---|\n| [G01](G01.md) | x |\n"
+                     "<!--\nCL-010\n-->\n~~~md\n## HYP-011\n|ID|X|\n|---|---|\n"
+                     "|EXP-099|1|\n~~~\n\n|ID|X|\n|---|---|\n|EXP-020|2|\n")
+        self.assertIn("experiments.md:4", self.query("links", "G01", "--reverse").stdout)
+        out = self.query("group", "experiments", "--format", "csv")
+        self.assertEqual(out.stdout, "ID,X\nEXP-020,2\n")
+        self.assertIn("0-0/0", self.query("get", "HYP-011").stdout)
+        self.assertIn("0-0/0", self.query("links", "CL-010", "--reverse").stdout)
+        self.assertIn("EXP-099", self.query("search", "EXP-099").stdout)
+
+    def test_formatted_ids_and_anchors(self):
+        p = self.d / "evidence.md"
+        p.write_text("## **cl-007**\n[Result](experiments.md#exp-019)\n"
+                     "|ID|Refs|\n|---|---|\n|[exp-019](archive_a.md)|hyp-008|\n"
+                     "|**EXP-020**|[CL-007](evidence.md)|\n")
+        self.assertIn("HYP-008", self.query("links", " EXP-019 ").stdout)
+        self.assertIn("CL-007", self.query("links", "exp-020").stdout)
+        self.assertIn("EXP-019", self.query("links", "CL-007").stdout)
+        reverse = self.query("links", "EXP-019", "--reverse").stdout
+        self.assertIn("evidence.md:2", reverse)
+        self.assertNotIn("evidence.md:5", reverse)
+
+    def test_table_local_evidence(self):
+        p = self.d / "G01.md"
+        rule = "[root](../../B/) `{run}/result.json`\n"
+        p.write_text("[root](../../A/) `{run}/result.json`\n|ID|run|\n|---|---|\n"
+                     "|EXP-011|r1|\n\n" + rule + "|ID|run|\n|---|---|\n|EXP-012|r2|\n")
+        out = self.query("get", "EXP-012").stdout
+        self.assertIn("B/r2/result.json", out)
+        self.assertNotIn("A/r2", out)
+        p.write_text(p.read_text().replace(rule, rule + rule.replace("B/", "C/")))
+        out = self.query("get", "EXP-012").stdout
+        self.assertIn("Ambiguous", out)
+        self.assertNotIn("Derived", out)
+
+    def test_input_scope_and_missing_page(self):
+        self.query("search", "  ", code=2)
+        for cmd in ("get", "links"):
+            for key in (" g01 ", "experiments"):
+                self.assertIn("0-0/0", self.query(cmd, key, "--scope", "history").stdout)
+        self.assertNotIn("fallback", self.query("get", " EXP-001 ").stdout)
+        (self.d / "experiments.md").unlink()
+        for cmd in ("get", "links", "group"):
+            self.query(cmd, "experiments", code=2)
+
+    def test_nested_initialization_and_quoted_command(self):
+        import shlex
+        for target in (self.mem, self.d):
+            r = subprocess.run([sys.executable, "-B", ROOT / "scripts/init_memory.py",
+                                target, "--force"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertFalse((target / "Labmory").exists())
+        r = subprocess.check_output([sys.executable, "-B", ROOT / "scripts/init_memory.py",
+                                     self.project, "--force"], text=True)
+        self.assertEqual(shlex.split(r.split("[NEXT] Run check: ")[1])[-1], str(self.project))

@@ -6,54 +6,21 @@ from __future__ import annotations
 import argparse
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
-import re
 import sys
 
-
-GROUP_ID = re.compile(r"G[0-9]+(?:-[0-9]+)*")
-LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
-FENCE_RE = re.compile(r"^```")
-HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+if __package__:
+    from .query_memory import GROUP as GROUP_ID, body, local_links
+else:
+    from query_memory import GROUP as GROUP_ID, body, local_links
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = (ROOT / "template" / "zh", ROOT / "template" / "en")
 PLACEHOLDERS = ("{{PROJECT_NAME}}", "{{INIT_DATE}}")
 
 
-def strip_non_body(text: str) -> str:
-    """Remove HTML comments, fenced code blocks, and inline code spans before scanning links."""
-    no_comments = HTML_COMMENT_RE.sub("", text)
-    kept_lines: list[str] = []
-    in_fence = False
-    for line in no_comments.splitlines():
-        if FENCE_RE.match(line.strip()):
-            in_fence = not in_fence
-            continue
-        if not in_fence:
-            kept_lines.append(INLINE_CODE_RE.sub("", line))
-    return "\n".join(kept_lines)
-
-
-def extract_local_links(md_path: Path) -> list[tuple[str, str, Path]]:
-    text = strip_non_body(md_path.read_text(encoding="utf-8"))
-    results: list[tuple[str, str, Path]] = []
-    for image, label, raw in LINK_RE.findall(text):
-        target = raw.strip().partition(" ")[0]
-        if (
-            not target
-            or target.startswith("#")
-            or target.startswith("http://")
-            or target.startswith("https://")
-            or target.startswith("mailto:")
-        ):
-            continue
-        path_part = target.split("#", 1)[0]
-        if not path_part:
-            continue
-        resolved = (md_path.parent / path_part).resolve()
-        results.append(("" if image else label, target, resolved))
-    return results
+def extract_local_links(md_path: Path, text: str):
+    for line in body(text.splitlines()):
+        yield from local_links(md_path, line)
 
 
 def resolve_memory_root(path_arg: Path) -> Path:
@@ -136,7 +103,7 @@ def main() -> int:
                 warnings.append(f"{rel} exceeds {lines} lines or {chars} characters.")
 
         resolved_targets: list[Path] = []
-        for label, raw_link, resolved in extract_local_links(md):
+        for label, raw_link, resolved in extract_local_links(md, text):
             # Only a bare group ID declares a child. Descriptive links are references.
             if (md == ledger or md in groups) and GROUP_ID.fullmatch(label):
                 if resolved != exp_dir / f"{label}.md" or resolved not in groups:

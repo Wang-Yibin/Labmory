@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from datetime import date
 from pathlib import Path
+import shlex
 import shutil
 import sys
 import tempfile
@@ -67,6 +68,10 @@ def main() -> int:
     if target.is_symlink() or target_root == REPO_ROOT or REPO_ROOT in target_root.parents:
         print("[ERROR] Choose a real project directory outside the template repository.", file=sys.stderr)
         return 1
+    for parent in (target_root, *target_root.parents):
+        if parent.name == "Labmory" and (parent / "INDEX.md").is_file():
+            print(f"[ERROR] Target inside existing Labmory memory: {parent}", file=sys.stderr)
+            return 1
     project_name = args.name or target_root.name
     init_date = args.date
 
@@ -179,9 +184,8 @@ def main() -> int:
             "[NOTICE] Existing AGENTS.md was NOT overwritten. "
             "Review and merge AGENTS.labmory.md into AGENTS.md."
         )
-    print(
-        f"[NEXT] Run check: python3 {REPO_ROOT / 'scripts' / 'check_memory.py'} {target_root}"
-    )
+    command = shlex.join(["python3", str(REPO_ROOT / "scripts/check_memory.py"), str(target_root)])
+    print(f"[NEXT] Run check: {command}")
     return 0
 
 

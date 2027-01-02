@@ -9,9 +9,9 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
-ID = re.compile(r"(?<![A-Za-z0-9_-])(?:[A-Z][A-Z0-9_]*-\d+|G\d+(?:-\d+)*)(?![A-Za-z0-9_-])")
+ID = re.compile(r"(?i)(?<![A-Za-z0-9_-])(?:[A-Z][A-Z0-9_]*-\d+|G\d+(?:-\d+)*)(?![A-Za-z0-9_-])")
 GROUP = re.compile(r"G\d+(?:-\d+)*")
-LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.+)")
 PATTERN = re.compile(r"\[[^\]]+\]\(([^)]+/)\)[^\n`]*`([^\n`]*\{[^{}]+\}[^\n`]*)`")
 
@@ -20,7 +20,63 @@ def read(path):
     return path.read_text(encoding="utf-8-sig").splitlines()
 
 
-def rows(lines):
+CODE = re.compile(r"(\x60+)(.*?)\1")
+DEFINITION = re.compile(r"^\s*(?:#+\s+|\|\s*)[*_~\[]*")
+
+
+def body(lines):
+    """Exclude comments and fenced examples without shifting source line numbers."""
+    fence = None
+    comment = False
+    for line in lines:
+        if fence:
+            if re.fullmatch(fence, line.strip()):
+                fence = None
+            yield ""
+            continue
+        start = re.match(r"^\s*(\x60{3,}|~{3,})", line)
+        if start and not comment:
+            marker = start[1]
+            fence = marker[0] + "{%d,}" % len(marker)
+            yield ""
+            continue
+        visible = ""
+        while line:
+            if comment:
+                _, end, line = line.partition("-->")
+                comment = not end
+            else:
+                part, begin, line = line.partition("<!--")
+                visible += part
+                comment = bool(begin)
+        yield visible
+
+
+def prose(line):
+    return CODE.sub(" ", line)
+
+
+def local_links(path, line):
+    for image, label, target in LINK.findall(prose(line)):
+        target = target.strip().partition(" ")[0]
+        part = target.partition("#")[0]
+        if part and not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", part):
+            yield "" if image else label, target, (path.parent / part).resolve()
+
+
+def ids(line):
+    # Filenames are not citations. Keep visible labels and ID anchors.
+    text = LINK.sub(lambda m: m[2] + " " + m[3].partition("#")[2], prose(line))
+    return [s.upper() for s in ID.findall(text)]
+
+
+def owner(line):
+    prefix = DEFINITION.match(line)
+    match = ID.match(line, prefix.end()) if prefix else None
+    return match[0].upper() if match else None
+
+
+def rows(lines, errors=None):
     """Yield line number, header and fields of ordinary pipe tables."""
     header = None
     for i, line in enumerate(lines):
@@ -33,22 +89,38 @@ def rows(lines):
             continue
         if header is None:
             header = cells
+        elif header[0].casefold() in ("child link", "子组链接"):
+            continue
         elif len(header) == len(cells):
             yield i, header, cells
-        else:
-            print(f"Unparsed row at line {i+1}, check Markdown.", file=sys.stderr)
+        elif errors is not None:
+            errors.append(i+1)
 
 
-def evidence(path, lines, header, cells):
+def evidence(path, lines, i, header, cells):
+    # Only declarations between the preceding heading/table and this table apply.
+    while i and lines[i-1].lstrip().startswith("|"):
+        i -= 1
+    patterns = set()
+    for line in reversed(lines[:i]):
+        if HEADING.match(line) or line.lstrip().startswith("|"):
+            break
+        for root, pattern in PATTERN.findall(line):
+            if any(url == root for _, url, _ in local_links(path, line)):
+                patterns.add((root, pattern))
+    if not patterns:
+        return
+    root, pattern = next(iter(patterns))
+    keys = re.findall(r"\{([^{}]+)\}", pattern)
     fields = dict(zip(header, cells))
-    patterns = PATTERN.findall("\n".join(lines))
-    for root, pattern in patterns:
-        if all(
-            key in fields for key in re.findall(r"\{([^{}]+)\}", pattern)
-        ):
-            suffix = re.sub(r"\{([^{}]+)\}", lambda m: fields[m[1]], pattern)
-            if "://" not in root and not Path(suffix).is_absolute() and ".." not in Path(suffix).parts:
-                yield "Derived (verify): " + str((path.parent / root / suffix).resolve())
+    if len(patterns) != 1 or any(header.count(k) != 1 or not fields.get(k) for k in keys):
+        yield "Ambiguous evidence rule or missing field. Check the original table."
+        return
+    suffix = re.sub(r"\{([^{}]+)\}", lambda m: fields[m[1]], pattern)
+    if not Path(suffix).is_absolute() and ".." not in Path(suffix).parts:
+        yield "Derived (verify): " + str((path.parent / root / suffix).resolve())
+    else:
+        yield "Invalid evidence path. Check the original table."
 
 
 def location(path, i):
@@ -78,11 +150,11 @@ def tree():
             if not node or node in seen:
                 continue
             seen.add(node)
-            lines = read(node)
+            lines = list(body(read(node)))
             title = next((s[2:] for s in lines if s.startswith("# ")), "")
             yield "  " * depth + f"{node.stem} {title}"
-            children = [group_path(label) for line in lines for label, dst in LINK.findall(line)
-                        if GROUP.fullmatch(label) and dst == label + ".md"]
+            children = [group_path(label) for line in lines for label, _, dst in local_links(node, line)
+                        if GROUP.fullmatch(label) and dst == group_path(label)]
             todo.extend((child, depth+1) for child in reversed(children))
 
 
@@ -91,7 +163,7 @@ def sections(lines, key):
     covered = set()
     for i, line in enumerate(lines):
         h = HEADING.match(line)
-        if h and ID.match(h[2]) and ID.match(h[2])[0] == key:
+        if h and owner(line) == key:
             end = i+1
             while end < len(lines):
                 other = HEADING.match(lines[end])
@@ -101,26 +173,28 @@ def sections(lines, key):
             covered.update(range(i, end))
             yield i, "\n".join(lines[i:end]).strip(), None
     for i, header, cells in rows(lines):
-        if i not in covered and key in ID.findall(lines[i]):
+        if i not in covered and key in ids(lines[i]):
             covered.add(i)
             yield i, lines[i], (header, cells)
     for i, line in enumerate(lines):
-        if i not in covered and key in ID.findall(line):
+        if i not in covered and key in ids(line):
             yield i, line, None
 
 
 def records(args):
     key = args.terms[0].upper()
     group = group_path(key)
-    if args.action == "links" and group and not args.reverse:
-        for i, line in enumerate(read(group)):
-            if LINK.search(line) or ID.search(line):
-                yield location(group, i) + " " + line.strip()
-        return
-    if args.action == "get" and group:
-        lines = read(group)
-        end = next((i for i, s in enumerate(lines) if s.lstrip().startswith("|")), len(lines))
-        yield location(group, 0) + " " + "\n".join(lines[:end]).strip()
+    if group and (args.action == "get" or (args.action == "links" and not args.reverse)):
+        if args.scope and args.scope.casefold() not in str(group.relative_to(ROOT)).casefold():
+            return
+        lines = list(body(read(group)))
+        if args.action == "links":
+            for i, line in enumerate(lines):
+                if LINK.search(prose(line)) or ids(line):
+                    yield location(group, i) + " " + line.strip()
+        else:
+            end = next((i for i, s in enumerate(lines) if s.lstrip().startswith("|")), len(lines))
+            yield location(group, 0) + " " + "\n".join(lines[:end]).strip()
         return
     for path in sorted(ROOT.rglob("*.md")):
         if path.is_symlink() or not path.is_file() or ROOT not in path.resolve().parents:
@@ -133,29 +207,27 @@ def records(args):
                 if all(term.casefold() in line.casefold() for term in args.terms):
                     yield location(path, i) + " " + line.strip()
             continue
+        lines = list(body(lines))
         if args.action == "links" and args.reverse:
             for i, line in enumerate(lines):
-                if (key in ID.findall(line) or (group and any(
-                    (path.parent / url.split("#")[0]).resolve() == group
-                    for _, url in LINK.findall(line) if "://" not in url
-                ))) and not re.match(
-                    rf"^\s*(?:#+|\|)\s*{re.escape(key)}(?![A-Za-z0-9_-])", line
-                ):
+                target = group and any(dst == group for _, _, dst in local_links(path, line))
+                if target or (owner(line) != key and key in ids(line)):
                     yield location(path, i) + " " + line.strip()
             continue
         for i, text, table in sections(lines, key):
             loc = location(path, i)
             if args.action == "links":
-                if not re.match(rf"^(?:#+|\|)\s*{re.escape(key)}(?![A-Za-z0-9_-])", text):
+                if owner(text) != key:
                     continue
-                refs = [ref for ref in ID.findall(text) if ref != key]
-                refs.extend(f"[{label}]({url})" for label, url in LINK.findall(text))
+                refs = [ref for ref in ids(text) if ref != key]
+                refs.extend(f"[{label}]({url})" for image, label, url in LINK.findall(prose(text))
+                            if not image and label.upper() != key)
                 if refs:
                     yield loc + " " + " ".join(dict.fromkeys(refs))
             elif table:
                 header, cells = table
-                body = " | ".join(f"{h}={v}" for h, v in zip(header, cells))
-                yield "\n".join([loc + " " + body, *evidence(path, lines, header, cells)])
+                record = " | ".join(f"{h}={v}" for h, v in zip(header, cells))
+                yield "\n".join([loc + " " + record, *evidence(path, lines, i, header, cells)])
             else:
                 yield loc + " " + text
 
@@ -180,24 +252,40 @@ def main():
         sub.add_argument("--limit", type=int, default=30 if name in ("tree", "group") else 10)
         sub.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if hasattr(args, "terms"):
+        args.terms = [term.strip() for term in args.terms]
+        if not all(args.terms):
+            parser.error("Empty query term")
     if args.limit < 1 or args.offset < 0:
         parser.error("Use positive limit and nonnegative offset")
     if not (ROOT / "INDEX.md").is_file():
         parser.error("Run the installed copy inside Labmory/")
     csv_mode = getattr(args, "format", None) == "csv"
+    needs_root = args.action == "tree" or (
+        args.action != "search" and args.terms[0].casefold() == "experiments"
+    )
+    if needs_root and not group_path("experiments"):
+        parser.error("Missing or unavailable 04_experiments/experiments.md")
     if args.action == "tree":
         results = list(tree())
     elif args.action == "group":
         path = group_path(args.terms[0])
         if not path:
-            parser.error("Unknown group. Check tree or search the original Markdown.")
-        results = list(rows(read(path)))
+            parser.error(f"Missing or unavailable group: {args.terms[0]}. Check tree or source Markdown.")
+        errors = []
+        results = list(rows(list(body(read(path))), errors))
+        if errors:
+            message = (f"Incomplete table: parsed={len(results)}, failed={len(errors)}. "
+                       f"Unparsed row lines: {errors}")
+            if csv_mode:
+                parser.error(message)
+            print(message, file=sys.stderr)
         if csv_mode and len({tuple(labels) for _, labels, _ in results}) > 1:
             parser.error("Mixed table schemas. Use --format text or read Markdown.")
     else:
         key = args.terms[0].upper()
         if args.action != "search" and key != "EXPERIMENTS" and not ID.fullmatch(key):
-            if args.action != "get" or not args.terms[0].strip():
+            if args.action != "get":
                 parser.error("Expected ID such as EXP-001. Use search for free text.")
             print("[fallback: non-ID -> search]")
             args.action = "search"

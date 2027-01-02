@@ -16,14 +16,14 @@ When “latest” becomes ambiguous, agree on groups, aliases and depth with the
 | Child link | Name, aliases and scope |
 |---|---|
 
-For example, write `[G02](G02.md) | Stage two` here and `[G07](G07.md) | Equal budget` in G02.md. Only bare group ID links declare children. Each group has one parent. Use G followed by digits and retain IDs when moving groups. Use `[Parent](G02.md)` for back links and `[See G02](G02.md)` for references. Follow only relevant branches.
+For example, write `[G02](G02.md) | Stage two` here and `[G07](G07.md) | Equal budget` in `G02.md`. Only bare group ID links declare children. Each group has one parent. Use G followed by digits and retain IDs when moving groups. Use `[Parent](G02.md)` for back links and `[See G02](G02.md)` for references. Follow only relevant branches.
 
 - Give each study one project-wide EXP ID and one full record in its owning group. Elsewhere link with `[EXP-012](G07.md)` and locate by ID. Retarget links after archiving. Give retries distinct run IDs and preserve failures and reasons for replacement.
 - Keep a short summary atop each page with studies, here if ungrouped. Update affected groups only. Parents route queries. Cite sources for cross-group summaries without declaring a global latest.
 
 > Scope and status · Last recorded EXP · Best comparable EXP (metric, direction, conditions) · Adopted EXP and why · Pending checks · Verification date, manifest and runs covered
 
-A failed retry may be the last record. It does not replace the best or adopted result. Leave unknowns blank. Update the summary and affected [claim evidence](evidence.md) with results. A failed retry in G07 changes its last entry and failure notes, leaving its siblings untouched.
+A failed retry may be the last record. It does not replace the best or adopted result. Leave unknowns blank. Update the summary and affected [claim evidence](evidence.md) with results. A failed retry in `G07` changes its last entry and failure notes, leaving its siblings untouched.
 
 ## Evidence paths
 

@@ -107,6 +107,11 @@ python3 Labmory/query_memory.py links EXP-026 --reverse
 
 `get experiments` 返回实验主页首张表之前的摘要。按编号查标题段、表格行及提及位置。并列引用逐个写全，如 `CL-001、CL-002`，省略前缀的数字无法反查。专题全文直接读对应 Markdown。组号不区分大小写。`get` 收到非编号文本时提示并转为关键词搜索，合法编号无匹配时不回退。多个关键词用空格分隔，须在同一行，`--scope` 匹配相对路径。默认每页 10 项（`tree` 和 `group` 各 30），依提示继续，CSV 分页信息写入标准错误。`group` 读取普通竖线表格，不递归汇总子组；未分组用 `group experiments`。引用只表示文字关联，不代表支持。按[公共路径规则](template/zh/Labmory/04_experiments/experiments.md)在同一行写根链接和反引号路径，花括号内须与列名一致。展开仅为线索，不读取原件。查不到时核对原文，不能据此断言没有记录。
 
+结构化查询忽略围栏代码块和 HTML 注释，编号与链接识别还会跳过行内代码。普通 `search` 仍检索原文。正式编号可加粗或写成链接，不要放进代码示例。
+
+- 每张表单独声明路径规则，放在同一标题下、上一张表之后。规则有歧义时只提示，不生成推测路径。
+- `group` 跳过模板的子组导航表。数据行列数不符时，文本模式提示缺漏，CSV 模式以非零退出且不输出部分表。使用标准竖线表格，单元格内的竖线需转义。
+
 ## 开始写论文
 
 先读[时间线](template/zh/Labmory/05_history/timeline.md)、[叙事主线](template/zh/Labmory/09_paper/story.md)、[论点证据表](template/zh/Labmory/04_experiments/evidence.md)。按写作任务回查原件。
