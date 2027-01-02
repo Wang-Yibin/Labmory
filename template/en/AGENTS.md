@@ -10,7 +10,7 @@ Follow field standards. Use experiments, proofs, sources or interviews as approp
 
 ## Read selectively
 
-- For project tasks, read the [index](Labmory/INDEX.md), [preferences](Labmory/06_collaboration/preferences.md) and known passages together once per session. Start with 0–3 topics. Search by ID or heading. Follow evidence gaps to originals. Avoid bulk reads and repeats.
+- For project tasks, read the [index](Labmory/INDEX.md), [preferences](Labmory/06_collaboration/preferences.md) and known passages together once per session. Choose topics by task. Search by ID, heading or keyword. If evidence is missing, broaden the search and check originals. Avoid bulk reads and repeats.
 - Verify live work and artifacts. Check decisions and failures before changing direction. For ongoing projects, [reconstruct](Labmory/05_history/reconstruction.md) gaps from visible context, records and targeted questions. Separate facts, recollections, inferences and unknowns.
 
 ## Maintain memory

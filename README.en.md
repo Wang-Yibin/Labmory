@@ -59,7 +59,7 @@ Review project instructions for sensitive details before committing them. Ignore
 
 ## Everyday collaboration
 
-[Project instructions](template/en/AGENTS.md) guide the assistant. Read the [index](template/en/Labmory/INDEX.md) and [preferences](template/en/Labmory/06_collaboration/preferences.md) together, then select up to three relevant topics initially. Search long records by ID and follow links to originals as needed.
+[Project instructions](template/en/AGENTS.md) guide the assistant. Read the [index](template/en/Labmory/INDEX.md) and [preferences](template/en/Labmory/06_collaboration/preferences.md) together, then consult the topics relevant to the task. Search by ID, heading or keyword. If evidence is missing, broaden the search and check original sources.
 
 There is no background monitor or initial questionnaire. The assistant should update substantive progress and briefly report changes. Request review before writing if preferred. Clarify lasting preferences explicitly or confirm a recurring need when asked. Keep current settings only. Preferences never grant permissions or weaken evidence standards.
 
