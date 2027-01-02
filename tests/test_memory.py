@@ -27,7 +27,7 @@ class MemoryTests(unittest.TestCase):
         return result.stdout
 
     def test_clean_start(self):
-        self.cli("check", ROOT / "template")
+        self.cli("check", ROOT / "template" / "zh")
         self.cli("init", self.project, "--dry-run")
         self.assertFalse(self.project.exists())
         for name in ("数学理论", "社会调查", "计算机视觉"):
@@ -37,18 +37,34 @@ class MemoryTests(unittest.TestCase):
             self.assertIn("2026-01-01", (path / "Labmory/01_project/goals.md").read_text())
             self.assertNotIn("[WARN]", self.cli("check", path))
 
-    def test_preference_limits_warn_without_changing_user_content(self):
-        self.cli("init", self.project)
-        prefs = self.mem / "06_collaboration/preferences.md"
-        for body, warn in [("短行\n" * 30, False), ("短行\n" * 31, True),
-                           ("字" * 600, False), ("字" * 601, True)]:
-            prefs.write_text(body)
-            report = self.cli("check", self.project)
-            self.assertEqual("preferences.md exceeds" in report, warn)
-            self.assertEqual(prefs.read_text(), body)
+    def test_limits_follow_deployed_language(self):
+        for lang, agents_limit, prefs_limit, locale in [
+            ("zh", 2500, 600, "en_US"), ("en", 3500, 1000, "zh_CN")
+        ]:
+            project = self.project / lang
+            env = dict(os.environ, LC_ALL=locale)
+            self.cli("init", project, "--lang", lang, "--name", "Project " * 12)
+            agents = project / "AGENTS.md"
+            prefs = project / "Labmory/06_collaboration/preferences.md"
+            with agents.open("a") as stream:
+                stream.write("\nBuild instructions: run the project test suite.\n")
+            self.assertNotIn("[WARN]", self.cli("check", project, env=env))
+            for file, limit, lines in [(agents, agents_limit, 50), (prefs, prefs_limit, 30)]:
+                original = file.read_text()
+                for n in (limit, limit + 1):
+                    body = original + "x" * (n - len(original))
+                    file.write_text(body)
+                    report = self.cli("check", project, env=env)
+                    self.assertEqual("exceeds" in report, n > limit, report)
+                    self.assertEqual(file.read_text(), body)
+                for n in (lines, lines + 1):
+                    file.write_text(original + "\n" * (n - len(original.splitlines())))
+                    report = self.cli("check", project, env=env)
+                    self.assertEqual("exceeds" in report, n > lines, report)
+                file.write_text(original)
 
     def test_template_parity(self):
-        zh, en = ROOT / "template", ROOT / "template-en"
+        zh, en = ROOT / "template" / "zh", ROOT / "template" / "en"
         def manifest(root):
             return {file.relative_to(root): sorted(re.findall(
                 r"\]\(([^)]+)\)|({{[A-Z_]+}})", file.read_text()))
@@ -76,7 +92,7 @@ class MemoryTests(unittest.TestCase):
             self.assertIn(f"lang={expected}", preview)
             self.assertFalse(path.exists())
             self.cli("init", *args, env=env)
-            source = ROOT / ("template" if expected == "zh" else "template-en")
+            source = ROOT / "template" / expected
             files = {p.relative_to(path) for p in path.rglob("*.md")}
             self.assertEqual(files, {p.relative_to(source) for p in source.rglob("*.md")})
             for f in files:

@@ -26,20 +26,20 @@ python3 scripts/check_memory.py /path/to/project
 
 **For assistants installing Labmory**, use the researcher's requested memory language first. Otherwise match the conversation with `--lang zh` for Chinese or `--lang en` for English and other languages. Responses can still follow the user's language.
 
-**For direct CLI use**, the default `--lang auto` checks the first nonempty value of `LC_ALL`, `LC_MESSAGES` and `LANG`. Chinese locales select Simplified Chinese (`template/`). Other or missing locales select English (`template-en/`). The script cannot see a chat. Preview the selection with `--dry-run`. Only one language is copied. A language change does not translate existing research.
+**For direct CLI use**, the default `--lang auto` checks the first nonempty value of `LC_ALL`, `LC_MESSAGES` and `LANG`. Chinese locales select Simplified Chinese (`template/zh/`). Other or missing locales select English (`template/en/`). The script cannot see a chat. Preview the selection with `--dry-run`. Only one language is copied. A language change does not translate existing research.
 
 The installer creates `AGENTS.md` and `Labmory/` at the project root. Use `--date YYYY-MM-DD` to override today's date.
 
 - Existing `AGENTS.md` files are preserved. Review and merge the generated `AGENTS.labmory.md`, then remove the draft.
 - Existing memory or a conflicting draft stops initialization by default. **Do not use `--force` to upgrade or translate a project.** It backs up matching files under `.labmory-backup-*` and replaces them with blank templates. Compare against a fresh temporary project instead.
 - If the client does not load project instructions automatically, ask it to read the project's `AGENTS.md` and follow `Labmory/INDEX.md`. Labmory does not change global settings.
-- For a new study, start with [goals](template-en/Labmory/01_project/goals.md) and the [snapshot](template-en/Labmory/07_progress/current_state.md). Leave other pages blank until useful.
+- For a new study, start with [goals](template/en/Labmory/01_project/goals.md) and the [snapshot](template/en/Labmory/07_progress/current_state.md). Leave other pages blank until useful.
 
 ## Joining an ongoing project
 
 The installer prepares files. An assistant with access to the project performs reconstruction. Use the current conversation before context is lost. If already initialized, skip installation.
 
-> Read the project's AGENTS.md and [reconstruction guide](template-en/Labmory/05_history/reconstruction.md). Extract motivations and disagreements from our visible conversation. Check existing records, show me a short timeline and ask about the most important gaps. Follow up on my answers. Record what is supported, what remains uncertain and where to resume.
+> Read the project's AGENTS.md and [reconstruction guide](template/en/Labmory/05_history/reconstruction.md). Extract motivations and disagreements from our visible conversation. Check existing records, show me a short timeline and ask about the most important gaps. Follow up on my answers. Record what is supported, what remains uncertain and where to resume.
 
 Provide excerpts or authorized locations for discussions the assistant cannot see.
 
@@ -56,7 +56,7 @@ Review project instructions for sensitive details before committing them. Ignore
 
 ## Everyday collaboration
 
-[Project instructions](template-en/AGENTS.md) guide the assistant. Read the [index](template-en/Labmory/INDEX.md) and [preferences](template-en/Labmory/06_collaboration/preferences.md) together, then select up to three relevant topics initially. Search long records by ID and follow links to originals as needed.
+[Project instructions](template/en/AGENTS.md) guide the assistant. Read the [index](template/en/Labmory/INDEX.md) and [preferences](template/en/Labmory/06_collaboration/preferences.md) together, then select up to three relevant topics initially. Search long records by ID and follow links to originals as needed.
 
 There is no background monitor or initial questionnaire. The assistant should update substantive progress and briefly report changes. Request review before writing if preferred. Clarify lasting preferences explicitly or confirm a recurring need when asked. Keep current settings only. Preferences never grant permissions or weaken evidence standards.
 
@@ -64,7 +64,7 @@ For example, record a prediction as HYP-001 before testing. If EXP-003 contradic
 
 ## Writing a paper
 
-Start with the [timeline](template-en/Labmory/05_history/timeline.md), [outline](template-en/Labmory/09_paper/story.md) and [claim table](template-en/Labmory/04_experiments/evidence.md).
+Start with the [timeline](template/en/Labmory/05_history/timeline.md), [outline](template/en/Labmory/09_paper/story.md) and [claim table](template/en/Labmory/04_experiments/evidence.md).
 
 | Task | Check |
 |---|---|
@@ -77,10 +77,10 @@ Before submission trace each central claim back to primary sources. Follow pivot
 
 ## Maintenance
 
-[Archive with consent](template-en/Labmory/COMPACT.md). Keep original entries and link archives from topics. The checker accepts a project root or its memory directory. It flags missing index or snapshot, broken relative links, unreachable pages beyond two hops and unexpanded placeholders. Depth, pending merges and size limits trigger warnings. Preferences have a 30-line or 600-character warning threshold. The checker cannot verify web pages, anchors, scientific truth or archival completeness.
+[Archive with consent](template/en/Labmory/COMPACT.md). Keep original entries and link archives from topics. The checker accepts a project root or its memory directory. It flags missing index or snapshot, broken relative links, unreachable pages beyond two hops and unexpanded placeholders. Depth, pending merges and size limits trigger warnings. The language marker in Labmory/INDEX.md sets character warnings for AGENTS.md and preferences.md. English uses 3,500 and 1,000 characters respectively, Chinese 2,500 and 600. Both use 50 and 30 lines. The checker cannot verify web pages, anchors, scientific truth or archival completeness.
 
 ```bash
-python3 scripts/check_memory.py template-en
-python3 scripts/check_memory.py template
+python3 scripts/check_memory.py template/en
+python3 scripts/check_memory.py template/zh
 python3 -B -m unittest discover -s tests -v
 ```

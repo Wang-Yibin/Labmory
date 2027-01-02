@@ -1,3 +1,4 @@
+<!-- labmory-lang: zh -->
 # {{PROJECT_NAME}} · 科研记忆索引
 
 | 当前任务 | 入口 |

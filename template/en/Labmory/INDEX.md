@@ -1,3 +1,4 @@
+<!-- labmory-lang: en -->
 # {{PROJECT_NAME}} research index
 
 | Task | Start here |

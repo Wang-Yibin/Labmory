@@ -17,7 +17,7 @@ Follow field standards. Use experiments, proofs, sources or interviews as approp
 
 - Follow preferences. Capture ideas, disagreements, derivations and failures a new assistant might miss in two weeks. Record each fact once with ID, date, source, attribution, conditions, version and relative links. Keep summaries, counterexamples and reasons for revisions.
 - Distinguish forecasts, results, interpretations, proposals and decisions. Check controls, comparability, scope and uncertainty. Separate invalid runs from negative results. Never rank incomparable results, invent evidence, treat unchecked sources or claims as facts, backdate predictions or rewrite discovery order.
-- Update claims, timeline or snapshot only when affected. Check links and handoffs. Warn above lines/chars for AGENTS 50/2500, INDEX 60/2500, snapshot 30/2000, preferences 30/600, others 120/8000. [Archive](Labmory/COMPACT.md) only with consent.
+- Update claims, timeline or snapshot only when affected. Check links and handoffs. Warn above lines/chars for AGENTS 50/3500, INDEX 60/2500, snapshot 30/2000, preferences 30/1000, others 120/8000. [Archive](Labmory/COMPACT.md) only with consent.
 
 ## Boundaries
 

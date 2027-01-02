@@ -15,7 +15,7 @@ HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATES = (ROOT / "template", ROOT / "template-en")
+TEMPLATES = (ROOT / "template" / "zh", ROOT / "template" / "en")
 PLACEHOLDERS = ("{{PROJECT_NAME}}", "{{INIT_DATE}}")
 
 
@@ -106,11 +106,15 @@ def main() -> int:
         warnings.append(f"AGENTS.md missing. Verify new sessions read {folder}/INDEX.md.")
     elif f"{folder}/INDEX.md" not in agents.read_text(encoding="utf-8"):
         warnings.append(f"AGENTS.md has no explicit {folder}/INDEX.md entry.")
+    # Use the deployed index, independent of the machine running the check.
+    english = index_path.is_file() and index_path.read_text(
+        encoding="utf-8-sig"
+    ).startswith("<!-- labmory-lang: en -->")
     limits = {
         index_path: (60, 2500),
         current_state_path: (30, 2000),
-        mem_root / "06_collaboration" / "preferences.md": (30, 600),
-        agents: (50, 2500),
+        mem_root / "06_collaboration" / "preferences.md": (30, 1000 if english else 600),
+        agents: (50, 3500 if english else 2500),
     }
     for md in all_md + ([agents] if agents.is_file() else []):
         rel = md.name if md == agents else md.relative_to(mem_root)

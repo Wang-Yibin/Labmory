@@ -28,7 +28,7 @@ Labmory 面向实验、理论、计算、定性及混合方法研究。各专题
 
 请 AI 助手部署时，优先采用研究者指定的记忆语言，否则按当前对话语言传入 `--lang zh`（中文）或 `--lang en`（英文，其他语言也用此版）。回复语言仍可跟随用户。
 
-直接运行脚本默认为 `--lang auto`，依次取 `LC_ALL`、`LC_MESSAGES`、`LANG` 中首个非空值。中文区域使用简体中文模板 `template/`，其余或未设置时使用英文模板 `template-en/`。脚本看不到聊天内容。用 `--dry-run` 预览。切换对话语言不会重写已有记录，请勿用 `--force` 翻译旧课题。
+直接运行脚本默认为 `--lang auto`，依次取 `LC_ALL`、`LC_MESSAGES`、`LANG` 中首个非空值。中文区域使用简体中文模板 `template/zh/`，其余或未设置时使用英文模板 `template/en/`。脚本看不到聊天内容。用 `--dry-run` 预览。切换对话语言不会重写已有记录，请勿用 `--force` 翻译旧课题。
 
 在本仓库根目录运行，使用 Python 3.9+ 标准库。目标应是模板库以外的独立课题根目录。初始化仅复制选定语言的模板，在课题根目录生成 `AGENTS.md` 和 `Labmory/`。新会话从 `Labmory/INDEX.md` 查找记忆。
 
@@ -41,11 +41,11 @@ python3 scripts/check_memory.py /path/to/project
 - 默认日期为当天，可传 `--date YYYY-MM-DD`。已有 `AGENTS.md` 始终保留。请把生成的 `AGENTS.labmory.md` 相关规则手动合入，确认后移走该副本。
 - 已有记忆或同名合并稿时默认停止。**不要用 `--force` 升级已有课题**。它会先把同名文件复制到课题根下的 `.labmory-backup-*`，再用空白模板重置这些文件。备份可能包含敏感内容，不要公开。升级时建议在临时目录初始化，对比后仅合入需要的结构和规范。
 - 使用能自动读取项目 `AGENTS.md` 的客户端。其他客户端可在各自的启动说明中加入“新会话首次处理包含 Labmory/INDEX.md 的课题任务时，先读该课题根目录 AGENTS.md，再按其指引读取 Labmory/INDEX.md；同一会话内已读过不再重复读取，无关问答跳过，不要扫描其他课题。”模板不改全局设置。
-- 全新课题只需填写[目标](template/Labmory/01_project/goals.md)和[当前快照](template/Labmory/07_progress/current_state.md)。没有相应材料的页面留空。
+- 全新课题只需填写[目标](template/zh/Labmory/01_project/goals.md)和[当前快照](template/zh/Labmory/07_progress/current_state.md)。没有相应材料的页面留空。
 
 ## 中途引入 Labmory
 
-如果课题已有研究积累，请部署助手在**本次对话中**读取生成的 `AGENTS.md` 和[历史重建指南](template/Labmory/05_history/reconstruction.md)，趁上下文还在时开始补录。初始化脚本只创建文件，不读取对话或分析课题。即使项目刚建仓，也可能已有数月的线下研究。
+如果课题已有研究积累，请部署助手在**本次对话中**读取生成的 `AGENTS.md` 和[历史重建指南](template/zh/Labmory/05_history/reconstruction.md)，趁上下文还在时开始补录。初始化脚本只创建文件，不读取对话或分析课题。即使项目刚建仓，也可能已有数月的线下研究。
 
 可直接给助手这段指令：
 
@@ -68,13 +68,13 @@ python3 scripts/check_memory.py /path/to/project
 
 首次使用无需填写问卷。助手默认跟随你的语言，先给结论和依据。讨论新想法时主动检查假设，设计研究时优先寻找能改变判断的最小验证，解读结果时说明证据和局限。
 
-你可以直接说“以后讨论用中文，论文草稿用英文”，也可以编辑课题中的 [Labmory/06_collaboration/preferences.md](template/Labmory/06_collaboration/preferences.md)。当一种需求反复出现时，助手可顺势问一个具体问题，确认后再记为长期约定。“这次简短一点”只影响当前回复。共享课题只保存团队认可的偏好。偏好页只保留当前设置，变更时覆盖对应项，不追加历史。超过 30 行或 600 字符时检查器会提醒精简，不自动删除。
+你可以直接说“以后讨论用中文，论文草稿用英文”，也可以编辑课题中的 [Labmory/06_collaboration/preferences.md](template/zh/Labmory/06_collaboration/preferences.md)。当一种需求反复出现时，助手可顺势问一个具体问题，确认后再记为长期约定。“这次简短一点”只影响当前回复。共享课题只保存团队认可的偏好。偏好页只保留当前设置，变更时覆盖对应项，不追加历史。检查器按 Labmory/INDEX.md 的语言标记选择字符预警线。AGENTS.md 和偏好页中文分别为 2,500 和 600 字符，英文分别为 3,500 和 1,000 字符。两版行数预警均为 50 和 30 行。超限只提醒，不自动删除。
 
 助手默认主动记录实质进展。需要先审阅时，可将记忆维护改为“确认后再写入”。这些行为依赖助手遵循指令，没有后台程序监听对话。偏好不改变只读限制、操作权限或证据核验要求。
 
 ## 日常协作
 
-[AGENTS.md](template/AGENTS.md) 规定读写方式，[INDEX.md](template/Labmory/INDEX.md) 只作目录。新会话尽量一次读取索引、课题偏好和已知需要的段落。按需选读 0–3 篇专题。查询某次实验时，直接搜索编号定位记录，无需读取全部实验或设计指南。进入写作或审计时再查原件。不要把全部记忆粘进启动提示。
+[AGENTS.md](template/zh/AGENTS.md) 规定读写方式，[INDEX.md](template/zh/Labmory/INDEX.md) 只作目录。新会话尽量一次读取索引、课题偏好和已知需要的段落。按需选读 0–3 篇专题。查询某次实验时，直接搜索编号定位记录，无需读取全部实验或设计指南。进入写作或审计时再查原件。不要把全部记忆粘进启动提示。
 
 举例说明一次假说被推翻后如何记录，以下编号仅作示范。
 
@@ -85,7 +85,7 @@ python3 scripts/check_memory.py /path/to/project
 
 ## 开始写论文
 
-先读[时间线](template/Labmory/05_history/timeline.md)、[叙事主线](template/Labmory/09_paper/story.md)、[论点证据表](template/Labmory/04_experiments/evidence.md)。按写作任务回查原件。
+先读[时间线](template/zh/Labmory/05_history/timeline.md)、[叙事主线](template/zh/Labmory/09_paper/story.md)、[论点证据表](template/zh/Labmory/04_experiments/evidence.md)。按写作任务回查原件。
 
 | 写作任务 | 优先核查 |
 |---|---|
@@ -98,11 +98,11 @@ python3 scripts/check_memory.py /path/to/project
 
 ## 维护与验证
 
-超长时经同意再按 [COMPACT.md](template/Labmory/COMPACT.md) 归档。保留原文，由专题页直链归档。索引不随实验次数增长。敏感记录及原始材料遵循所属课题的保密与备份要求。
+超长时经同意再按 [COMPACT.md](template/zh/Labmory/COMPACT.md) 归档。保留原文，由专题页直链归档。索引不随实验次数增长。敏感记录及原始材料遵循所属课题的保密与备份要求。
 
 ```bash
-python3 scripts/check_memory.py template
-python3 scripts/check_memory.py template-en
+python3 scripts/check_memory.py template/zh
+python3 scripts/check_memory.py template/en
 python3 -B -m unittest discover -s tests -v
 ```
 

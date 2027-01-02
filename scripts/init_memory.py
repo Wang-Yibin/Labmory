@@ -13,7 +13,7 @@ import tempfile
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TEMPLATES = {"zh": REPO_ROOT / "template", "en": REPO_ROOT / "template-en"}
+TEMPLATES = {lang: REPO_ROOT / "template" / lang for lang in ("zh", "en")}
 
 
 def resolve_language(lang: str) -> str:
